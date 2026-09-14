@@ -240,7 +240,7 @@
 <div class="wrap">
   <header class="hero">
     <h1>St. George Island Trip 2027</h1>
-    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v3.17</p>
+    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v3.18</p>
   </header>
 
   <div class="identity-bar">
@@ -3228,17 +3228,43 @@ function renderAdminProgressPanel(){
 
 function openAdminProgressModal(name){
   const rec = ratings[name] || {entries:{}};
+  const lockedIds = Object.keys(rec.entries).filter(k=>rec.entries[k].locked);
   const rows = allData().map(d=>{
     const e = rec.entries[d.id];
     if(!e || (!e.stars && !e.comment)) return `<tr><td>${d.name}</td><td colspan="2" style="color:var(--muted);">not rated yet</td></tr>`;
-    return `<tr><td>${d.name}</td><td>${e.stars||0}★ ${e.locked?'🔒':'(not locked)'}</td><td>${e.comment||''}</td></tr>`;
+    const lockCell = e.locked
+      ? `🔒 <button class="price-edit-btn" data-unlockone="${name}::${d.id}">Unlock</button>`
+      : `(not locked)`;
+    return `<tr><td>${d.name}</td><td>${e.stars||0}★ ${lockCell}</td><td>${e.comment||''}</td></tr>`;
   }).join("");
-  const modalHtml = `<table style="width:100%;font-size:12px;border-collapse:collapse;">
+  const modalHtml = `
+    ${lockedIds.length ? `<div style="margin-bottom:10px;"><button class="toggle-btn off" id="unlock-all-btn" data-unlockall="${name}">🔓 Unlock all ${lockedIds.length} locked rating${lockedIds.length>1?'s':''} for ${name}</button>
+      <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">Unlocking hides that home's price and everyone else's ratings from ${name} again until they lock it back in — same as if they'd never locked it.</p></div>` : ''}
+    <table style="width:100%;font-size:12px;border-collapse:collapse;">
     <thead><tr><th style="text-align:left;padding:4px;">Home</th><th style="text-align:left;padding:4px;">Rating</th><th style="text-align:left;padding:4px;">Comment</th></tr></thead>
     <tbody>${rows}</tbody></table>`;
   document.getElementById("admin-progress-modal-title").textContent = `${name}'s progress`;
   document.getElementById("admin-progress-modal-body").innerHTML = modalHtml;
   document.getElementById("admin-progress-modal-overlay").classList.add("open");
+
+  document.querySelectorAll("[data-unlockone]").forEach(btn=>btn.addEventListener("click", async ()=>{
+    const [who, propId] = btn.getAttribute("data-unlockone").split("::");
+    if(!confirm(`Unlock this one home for ${who}? They'll be able to change their rating, but the price/other ratings will hide again for them until they re-lock it.`)) return;
+    ratings[who].entries[propId].locked = false;
+    await saveRatings();
+    applyFilters();
+    openAdminProgressModal(who);
+  }));
+  const unlockAllBtn = document.getElementById("unlock-all-btn");
+  if(unlockAllBtn) unlockAllBtn.addEventListener("click", async ()=>{
+    const who = unlockAllBtn.getAttribute("data-unlockall");
+    if(!confirm(`Unlock ALL locked ratings for ${who}? They'll be able to change any of them, but prices/other people's ratings will hide again for those homes until ${who} re-locks each one.`)) return;
+    Object.keys(ratings[who].entries).forEach(k=>{ if(ratings[who].entries[k].locked) ratings[who].entries[k].locked = false; });
+    ratings[who].everCompleted = false;
+    await saveRatings();
+    applyFilters();
+    openAdminProgressModal(who);
+  });
 }
 document.getElementById("save-progress-btn").addEventListener("click", async ()=>{ await saveRatings(); alert("Progress saved."); });
 document.getElementById("submit-final-btn").addEventListener("click", async ()=>{
