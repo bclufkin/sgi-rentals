@@ -234,13 +234,49 @@
     td[data-label="#"]{display:none;}
     #filters-panel{position:sticky;top:8px;z-index:20;}
   }
+
+  details.wk{margin-top:4px;font-size:11px;} details.wk summary{cursor:pointer;color:var(--brick-dark);font-weight:700;}
+  details.wk ul{margin:4px 0 0;padding:0;list-style:none;} details.wk li{display:flex;justify-content:space-between;gap:10px;padding:1px 0;border-bottom:1px dotted var(--line);}
+  details.wk li.best{font-weight:700;color:var(--navy);}
+  details.trip{margin-top:4px;font-size:11px;text-align:left;} details.trip summary{cursor:pointer;color:var(--brick-dark);font-weight:700;}
+  details.trip table{width:100%;border-collapse:collapse;margin-top:3px;} details.trip td{padding:1px 0;border:none;display:table-cell;font-size:11px;}
+  details.trip td:last-child{text-align:right;} details.trip tr.tot td{border-top:1px solid var(--line);font-weight:700;}
+  .px-sub{font-size:10.5px;color:var(--muted);margin-top:2px;}
+  .chg{display:inline-block;font-size:10px;font-weight:700;border-radius:8px;padding:1px 7px;margin-top:3px;white-space:nowrap;}
+  .chg.up{background:#f6dcd6;color:#8a2a17;} .chg.down{background:#d9eede;color:#1f6b36;} .chg.open{background:#dcebf7;color:#17507e;} .chg.booked{background:#e6e1d6;color:#5a5340;} .chg.quote{background:#efe6c9;color:#6b5a14;}
+  #data-fresh{font-size:11px;color:var(--muted);margin-top:4px;} #data-fresh.stale{color:#8a2a17;font-weight:700;}
+  #copy-link-btn{margin-left:10px;font-size:11px;padding:3px 10px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;cursor:pointer;font-weight:700;}
+  .cmp-wrap{overflow-x:auto;max-height:75vh;} table.cmp{border-collapse:collapse;font-size:12px;min-width:100%;}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;display:table-cell;min-width:130px;text-align:left;background:#fff;}
+  table.cmp td::before{display:none;} table.cmp th.rowh{position:sticky;left:0;background:var(--paper-2);min-width:90px;font-size:10.5px;text-transform:uppercase;color:var(--muted);z-index:2;}
+  table.cmp td.best{background:#e6f4ea;font-weight:700;} table.cmp img{width:100%;height:90px;object-fit:cover;border-radius:6px;display:block;}
+  table.cmp .rm{font-size:10px;margin-top:4px;background:none;border:1px solid var(--line);border-radius:8px;cursor:pointer;padding:1px 6px;}
+  @media (max-width:820px){
+    table.cmp thead{display:table-header-group;} table.cmp tr{display:table-row;} table.cmp tbody{display:table-row-group;}
+    #copy-link-btn{margin:6px 0 0;display:inline-block;padding:7px 12px;font-size:12px;}
+    .field select,.field input{font-size:16px;min-height:38px;}
+    .toggle-btn,.month-toggle button{min-height:40px;}
+    .pin-btn{min-width:36px;min-height:36px;font-size:20px;}
+    details.wk summary,details.trip summary{padding:4px 0;font-size:12px;}
+    details.wk,details.trip{grid-column:1 / -1;}
+    .modal{max-width:96vw;} .modal-overlay .modal{max-height:92vh;overflow:auto;}
+  }
+  ul.wkl{list-style:none;margin:0;padding:0;} ul.wkl li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted var(--line);font-size:13px;} ul.wkl li.best{font-weight:700;color:var(--navy);background:#e6f4ea;}
+  #detail-modal-body h4{margin:14px 0 4px;font-size:12px;text-transform:uppercase;color:var(--muted);}
+  table.trip2{width:100%;border-collapse:collapse;font-size:13px;} table.trip2 td{display:table-cell;padding:3px 0;border:none;} table.trip2 td:last-child{text-align:right;} table.trip2 tr.tot td{border-top:1px solid var(--line);font-weight:700;}
+  @media (max-width:820px){
+    #detail-modal-body table.trip2{display:table;width:100%;} #detail-modal-body table.trip2 tbody{display:table-row-group;} #detail-modal-body table.trip2 tr{display:table-row;}
+    #detail-modal-body table.trip2 td{display:table-cell;background:none;border:none;border-radius:0;padding:4px 0;}
+    #detail-modal-body table.trip2 tr.tot td{border-top:1px solid var(--line);}
+    table.cmp{display:table;} table.cmp tbody{display:table-row-group;} table.cmp tr{display:table-row;} table.cmp th,table.cmp td{display:table-cell;}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
     <h1>St. George Island Trip 2027</h1>
-    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v3.18</p>
+    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v3.20 · prices refreshed Dec 22, 2026</p>
   </header>
 
   <div class="identity-bar">
@@ -354,8 +390,13 @@
       <div class="field"><label>Beach position</label><select id="f-locpos"><option value="">All</option><option value="oceanfront">Ocean Front</option><option value="beachview">Beach View</option><option value="secondrow">Second Row</option></select></div>
       <div class="field"><label>Island area</label><select id="f-area"><option value="">All</option></select></div>
       <div class="field"><label>Pool</label><select id="f-pool"><option value="">Any</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+      <div class="field"><label>Open in</label><select id="f-avail"><option value="">Selected month</option><option value="both">Both July &amp; August</option></select></div>
+      <div class="field"><label>Price changes</label><select id="f-chg"><option value="">All homes</option><option value="changed">Changed since last check</option></select></div>
+      <div class="field"><label>Sort by</label><select id="f-sort"><option value="">Table order</option><option value="low">Lowest total</option><option value="valbr">Best value: $ per bedroom</option><option value="valsl">Best value: $ per sleeper</option></select></div>
+      <div class="field"><label>Split between</label><select id="f-group"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>10</option></select></div>
     </div>
-    <div class="count-line">Showing <b id="shown-count">0</b> of <b id="total-count">0</b>. Click headers to sort.</div>
+    <div class="count-line">Showing <b id="shown-count">0</b> of <b id="total-count">0</b>. Click headers to sort. <button id="copy-link-btn" type="button">🔗 Copy link to these filters</button></div>
+    <div id="data-fresh"></div>
   </div>
 
   <div class="rate-mode-bar" id="shortlist-bar" style="display:none;">
@@ -414,7 +455,7 @@
         <th data-key="turnday">Turn Day</th><th data-key="br">BR</th><th data-key="ba">BA</th><th data-key="sleeps">Sleeps</th>
         <th data-key="locpos">Beach Position</th><th data-key="area">Island Area</th><th data-key="crowd" style="white-space:nowrap;">Crowdedness</th>
         <th data-key="rent">Rent Cost</th>
-        <th data-key="perperson">Per-Person</th>
+        <th data-key="perperson">Per-Person (÷<span id="gs-lbl">5</span>)</th>
         <th data-key="pool">Pool</th><th class="no-sort">Family Ratings</th><th class="no-sort">Edit</th>
       </tr></thead>
       <tbody id="table-body"></tbody>
@@ -500,6 +541,11 @@
   <div class="modal-actions"><button class="cancel-btn" id="map-close">Close</button></div>
 </div></div>
 
+<div class="modal-overlay" id="detail-modal-overlay"><div class="modal-box" style="max-width:440px;">
+  <button class="modal-close" id="detail-modal-close">&times;</button>
+  <div id="detail-modal-body" style="max-height:78vh;overflow-y:auto;"></div>
+</div></div>
+
 <div class="lightbox-overlay" id="lightbox-overlay">
   <button class="lightbox-close" id="lightbox-close">&times;</button>
   <img id="lightbox-img" src="">
@@ -513,7 +559,7 @@ const NAMES = ["Brad","Wes","Bryan","Mom","Dad"];
 const ADMIN = "Brad";
 
 const BASE_DATA = [
-  {id:"island-days", iso:"Cape & Coast", name:"Island Days", link:"https://www.capeandcoast.com/rentals/island-days?checkin=07/24/2027&checkout=07/31/2027", address:"601 E Gorrie Dr, St George Island, FL 32328", turnday:"Saturday", br:5, ba:4.0, sleeps:15, locpos:"beachview", area:"Central Beach", crowd:"Moderate", dogfee:"Pet friendly, rules apply", julyRent:8778, julyDates:"7/24-7/31", julyNote:"TBD - call for quote", augRent:null, augDates:"", augNote:"TBD - call for quote", pool:false,
+  {id:"island-days", iso:"Cape & Coast", name:"Island Days", link:"https://www.capeandcoast.com/rentals/island-days?checkin=07/24/2027&checkout=07/31/2027", address:"601 E Gorrie Dr, St George Island, FL 32328", turnday:"Saturday", br:5, ba:4.0, sleeps:15, locpos:"beachview", area:"Central Beach", crowd:"Moderate", dogfee:"Pet friendly, rules apply", julyRent:null, julyDates:"", julyNote:"No bookable weeks in this window as of 12/22/26.", julyUnavailable:true, augRent:5472, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-31",8778],["08-14",5472],["08-21",5472]], julyChg:["booked"], augChg:["quote"], pool:false,
     photos:[
       "https://img.trackhs.com/1200x/https://track-pm.s3.amazonaws.com/capeandcoast/image/8db986fd-df41-409d-8113-5c652c2a1045",
       "https://img.trackhs.com/1200x/https://track-pm.s3.amazonaws.com/capeandcoast/image/1df0896b-5de0-4ad8-8fdf-62a6d76f679b",
@@ -536,7 +582,7 @@ const BASE_DATA = [
       "https://img.trackhs.com/1200x/https://track-pm.s3.amazonaws.com/capeandcoast/image/de26e0ce-4671-4da9-ae9e-65448023fa5f",
       "https://img.trackhs.com/1200x/https://track-pm.s3.amazonaws.com/capeandcoast/image/f554fe24-3e66-407b-bfbc-74b90e129bbc"
     ]},
-  {id:"sunny-moon", iso:"Cape & Coast", name:"Sunny Moon", link:"https://www.capeandcoast.com/rentals/sunny-moon?checkin=07/18/2027&checkout=07/25/2027", address:"873 E Gorrie Dr, St George Island, FL 32328", turnday:"Sunday", br:4, ba:3.0, sleeps:10, locpos:"beachview", area:"East End", crowd:"Moderate", dogfee:"Pet friendly, rules apply", julyRent:7364, julyDates:"7/18-7/25", julyNote:"TBD - call for quote", augRent:null, augDates:"", augNote:"TBD - call for quote", pool:false,
+  {id:"sunny-moon", iso:"Cape & Coast", name:"Sunny Moon", link:"https://www.capeandcoast.com/rentals/sunny-moon?checkin=07/18/2027&checkout=07/25/2027", address:"873 E Gorrie Dr, St George Island, FL 32328", turnday:"Sunday", br:4, ba:3.0, sleeps:10, locpos:"beachview", area:"East End", crowd:"Moderate", dogfee:"Pet friendly, rules apply", julyRent:7365, julyDates:"7/18-7/25", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:3849, augDates:"8/22-8/29", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-11",7365],["07-18",7365],["07-25",7365],["08-01",5599],["08-08",4413],["08-15",4413],["08-22",3849]], augChg:["quote"], pool:false,
     photos:[
       "https://img.trackhs.com/1200x/https://track-pm.s3.amazonaws.com/capeandcoast/image/d1012f88-b569-4380-959e-af67e7109062",
       "https://img.trackhs.com/1200x/https://track-pm.s3.amazonaws.com/capeandcoast/image/71eea282-9b20-4a81-ac47-0415704e2d23",
@@ -559,7 +605,7 @@ const BASE_DATA = [
       "https://img.trackhs.com/1200x/https://track-pm.s3.amazonaws.com/capeandcoast/image/6156afcd-d271-4c37-8d90-a90e67f56200",
       "https://img.trackhs.com/1200x/https://track-pm.s3.amazonaws.com/capeandcoast/image/0ca29d32-d1b3-4735-9778-9e29948d7892"
     ]},
-  {id:"a-great-escape", iso:"Collins", name:"A Great Escape", link:"https://www.collinsvacationrentals.com/rentals/a-great-escape", address:"1744 East Gulf Beach Drive, St. George Island, FL 32328", turnday:"Sunday", br:4, ba:2.0, sleeps:8, locpos:"oceanfront", area:"East End", crowd:"Moderate", dogfee:"$75/dog, 2 dogs <50lb", julyRent:null, julyDates:"7/25-8/1", julyNote:"Confirmed July 4th holiday week rate ($5,400).", augRent:4608, augDates:"8/8-8/15", augNote:"Live Aug 2027 calendar currently shows every Sunday blocked/Notify — call to confirm or waitlist. Price is an est. ~24% below July.", augUnavailable:true, pool:false,
+  {id:"a-great-escape", iso:"Collins", name:"A Great Escape", link:"https://www.collinsvacationrentals.com/rentals/a-great-escape", address:"1744 East Gulf Beach Drive, St. George Island, FL 32328", turnday:"Sunday", br:4, ba:2.0, sleeps:8, locpos:"oceanfront", area:"East End", crowd:"Moderate", dogfee:"$75/dog, 2 dogs <50lb", julyRent:null, julyDates:"", julyNote:"No bookable weeks in this window as of 12/22/26.", julyUnavailable:true, augRent:4661, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["08-01",5493],["08-08",4661],["08-15",4701],["08-22",4661]], augChg:["open"], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/47847/46+-+exterior-front+elevation-_elp2018.jpg?v=85485",
       "https://photos.barefoot.com/v3ccln0929/images/properties/47847/1+-+exterior-back+elevation-_elp2030.jpg?v=85505",
@@ -594,7 +640,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/47847/43+-+floor+plan-view-_elp2123.jpg?v=85495",
       "https://photos.barefoot.com/v3ccln0929/images/properties/47847/44+-+floor+plan-view-_elp2027.jpg?v=85498"
     ]},
-  {id:"a-sand-box", iso:"Collins", name:"A Sand Box", link:"https://www.collinsvacationrentals.com/rentals/a-sand-box", address:"136 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:3.0, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"busy", dogfee:"Pet friendly, rules apply", julyRent:3674, julyDates:"7/24-7/31", julyNote:"10% Military discount", augRent:3012, augDates:"7/31-8/7", augNote:"10% Military discount", augUnavailable:true, pool:false,
+  {id:"a-sand-box", iso:"Collins", name:"A Sand Box", link:"https://www.collinsvacationrentals.com/rentals/a-sand-box", address:"136 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:3.0, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"busy", dogfee:"Pet friendly, rules apply", julyRent:4098, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", augRent:3214, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["07-17",4098],["07-24",4098],["07-31",3972],["08-07",3214],["08-14",3214],["08-21",3214]], augChg:["open"], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/47264/136++E+Gorrie+Dr+Drone-1.jpg?v=89911",
       "https://photos.barefoot.com/v3ccln0929/images/properties/47264/136++E+Gorrie+Dr+Drone-3.jpg?v=89914",
@@ -626,7 +672,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/47264/31+-+exterior-view+from+front-_elp2260.jpg?v=85279",
       "https://photos.barefoot.com/v3ccln0929/images/properties/47264/33+-+exterior-front+yard-_elp2266.jpg?v=85289"
     ]},
-  {id:"a-sea-break", iso:"Collins", name:"A Sea Break", link:"https://www.collinsvacationrentals.com/rentals/a-sea-break", address:"1504 Canopy Lane, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:3.5, sleeps:8, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:7447, julyDates:"7/24-7/31", julyNote:"Collins range top ($4,000-$6,600); confirmed 'Book any Summer week $5,900' special seen too.", augRent:6233, augDates:"8/7-8/14", augNote:"Est. ~24% below July (verify) — live Aug 2027 calendar currently shows all Saturdays blocked/Notify, call to confirm.", augUnavailable:true, pool:false,
+  {id:"a-sea-break", iso:"Collins", name:"A Sea Break", link:"https://www.collinsvacationrentals.com/rentals/a-sea-break", address:"1504 Canopy Lane, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:3.5, sleeps:8, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:7594, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:6308, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",7594],["07-17",7594],["07-24",7594],["07-31",7410],["08-07",6308],["08-14",6325],["08-21",6308]], augChg:["open"], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/16944/1+-+Beachside+Exterior+3+rev.jpg?v=80954",
       "https://photos.barefoot.com/v3ccln0929/images/properties/16944/2+-+exterior-1504+canopy+lane-elp004.jpg?v=80956",
@@ -706,7 +752,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/16944/9+-+Plantation+Walking+Trails.jpg?v=80936",
       "https://photos.barefoot.com/v3ccln0929/images/properties/16944/10+-+Plantation+Bike+Path.jpg?v=80934"
     ]},
-  {id:"aboard-katie-leigh", iso:"Collins", name:"Aboard The Katie Leigh", link:"https://www.collinsvacationrentals.com/rentals/aboard-the-katie-leigh", address:"116 East Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:3.0, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"busy", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4161, julyDates:"7/3-7/10", julyNote:"10% Military discount", augRent:2709, augDates:"8/7-8/14", augNote:"10% Military discount", pool:false,
+  {id:"aboard-katie-leigh", iso:"Collins", name:"Aboard The Katie Leigh", link:"https://www.collinsvacationrentals.com/rentals/aboard-the-katie-leigh", address:"116 East Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:3.0, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"busy", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:null, julyDates:"", julyNote:"No bookable weeks showing on Collins as of 12/22/26; listing page may be retired, verify manually.", julyUnavailable:true, augRent:null, augDates:"", augNote:"No bookable weeks showing on Collins as of 12/22/26; listing page may be retired, verify manually.", augUnavailable:true, wk:[], julyChg:["booked"], augChg:["booked"], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/52307/D10F.jpg?v=90572",
       "https://photos.barefoot.com/v3ccln0929/images/properties/52307/D9FM.jpg?v=90586",
@@ -756,7 +802,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/52307/D8FM.jpg?v=90581",
       "https://photos.barefoot.com/v3ccln0929/images/properties/52307/D11F.jpg?v=90582"
     ]},
-  {id:"absolutely-paradise", iso:"Collins", name:"Absolutely Paradise", link:"https://www.collinsvacationrentals.com/rentals/absolutely-paradise", address:"756 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:3.5, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:7663, julyDates:"7/18-7/25", julyNote:"10% Military discount", augRent:7663, augDates:"8/8-8/15", augNote:"10% Military discount", pool:true,
+  {id:"absolutely-paradise", iso:"Collins", name:"Absolutely Paradise", link:"https://www.collinsvacationrentals.com/rentals/absolutely-paradise", address:"756 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:3.5, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:null, julyDates:"", julyNote:"No bookable weeks in this window as of 12/22/26.", julyUnavailable:true, augRent:8679, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["08-08",8679],["08-15",8679],["08-22",8679]], julyChg:["booked"], augChg:["up",219], pool:true,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/49147/1+-+exterior-back+elevation-elp026.jpg?v=89472",
       "https://photos.barefoot.com/v3ccln0929/images/properties/49147/2+-+exterior-back+elevation-elp016.jpg?v=89479",
@@ -826,11 +872,11 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/49147/63+-+ground+level-carport-elp003.jpg?v=89513",
       "https://photos.barefoot.com/v3ccln0929/images/properties/49147/64+-+ground+level-carport-elp005.jpg?v=89514"
     ]},
-  {id:"american-pie", iso:"Collins", name:"American Pie", link:"https://www.collinsvacationrentals.com/rentals/american-pie", address:"260 East Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.5, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"busy", dogfee:"$75/dog, 2 dogs <50lb", julyRent:4918, julyDates:"7/25-8/1", julyNote:"10% Military discount", augRent:4128, augDates:"8/1-8/8", augNote:"10% Military discount", pool:false,
+  {id:"american-pie", iso:"Collins", name:"American Pie", link:"https://www.collinsvacationrentals.com/rentals/american-pie", address:"260 East Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.5, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"busy", dogfee:"$75/dog, 2 dogs <50lb", julyRent:5103, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", augRent:3576, augDates:"8/15-8/22", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["07-11",5103],["07-18",5103],["07-25",5103],["08-01",4621],["08-08",4540],["08-15",3576],["08-22",3576]], julyChg:["up",185], augChg:["down",552], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/37261/1.jpg"
     ]},
-  {id:"an-irish-seabreeze", iso:"Collins", name:"An Irish Seabreeze", link:"https://www.collinsvacationrentals.com/rentals/an-irish-seabreeze", address:"2254 Sailfish Drive, St. George Island, FL 32328", turnday:"Saturday", br:4, ba:3.5, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"quiet", dogfee:"Verify pet policy", julyRent:5958, julyDates:"7/24-7/31", julyNote:"", augRent:4113, augDates:"8/7-8/14", augNote:"", pool:false,
+  {id:"an-irish-seabreeze", iso:"Collins", name:"An Irish Seabreeze", link:"https://www.collinsvacationrentals.com/rentals/an-irish-seabreeze", address:"2254 Sailfish Drive, St. George Island, FL 32328", turnday:"Saturday", br:4, ba:3.5, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"quiet", dogfee:"Verify pet policy", julyRent:6670, julyDates:"7/10-7/17", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4661, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-03",6710],["07-10",6670],["07-17",6710],["07-24",6710],["07-31",6383],["08-07",4661],["08-14",4724],["08-21",4713]], augChg:["up",120], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/32982/1+-+Exterior-An-Irish-Seabreeze-DSC_3648.JPG?v=62526",
       "https://photos.barefoot.com/v3ccln0929/images/properties/32982/6+-+Main+Level-Living+Area-DSC_3482.JPG?v=62504",
@@ -846,7 +892,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/32982/36+-+Exterior-View+From+Back-DSC_3630.JPG?v=62528",
       "https://photos.barefoot.com/v3ccln0929/images/properties/32982/43+-+Exterior-Front+Elevation-DSC_3642.JPG?v=62520"
     ]},
-  {id:"an-ocean-remedy", iso:"Collins", name:"An Ocean Remedy", link:"https://www.collinsvacationrentals.com/rentals/an-ocean-remedy", address:"1420 Camellia Court, St. George Island, FL 32328", turnday:"Saturday", br:5, ba:5.5, sleeps:16, locpos:"oceanfront", area:"Plantation (West End)", crowd:"quiet", dogfee:"Verify pet policy", julyRent:9927, julyDates:"7/31-8/7", julyNote:"", augRent:9706, augDates:"8/7-8/14", augNote:"", pool:false,
+  {id:"an-ocean-remedy", iso:"Collins", name:"An Ocean Remedy", link:"https://www.collinsvacationrentals.com/rentals/an-ocean-remedy", address:"1420 Camellia Court, St. George Island, FL 32328", turnday:"Saturday", br:5, ba:5.5, sleeps:16, locpos:"oceanfront", area:"Plantation (West End)", crowd:"quiet", dogfee:"Verify pet policy", julyRent:null, julyDates:"", julyNote:"No bookable weeks in this window as of 12/22/26.", julyUnavailable:true, augRent:9884, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-31",11325],["08-07",9884],["08-14",9902],["08-21",9884]], julyChg:["booked"], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/45414/1.jpg?v=93035",
       "https://photos.barefoot.com/v3ccln0929/images/properties/45414/3+-+An+Ocean+Remedy-3.jpg?v=85717",
@@ -862,7 +908,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/45414/58+-+main+level-view-elp314.jpg?v=85790",
       "https://photos.barefoot.com/v3ccln0929/images/properties/45414/4+-+exterior-beach+access-elp041.jpg?v=85760"
     ]},
-  {id:"angels-share", iso:"Collins", name:"Angel's Share", link:"https://www.collinsvacationrentals.com/rentals/angels-share", address:"672 East Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4492, julyDates:"7/25-8/1", julyNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest July price cannot be determined.", augRent:3448, augDates:"8/1-8/8", augNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest August price cannot be determined.", pool:false,
+  {id:"angels-share", iso:"Collins", name:"Angel's Share", link:"https://www.collinsvacationrentals.com/rentals/angels-share", address:"672 East Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4500, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:3415, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-11",4500],["07-18",4500],["07-25",4500],["08-01",4190],["08-08",3415],["08-15",3415],["08-22",4420]], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/7260/1+-+exterior-angels+share-elp199.jpg?v=90726",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7260/2+-+main+level-deck-elp181.jpg?v=90709",
@@ -917,7 +963,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/7260/51+-+exterior-view+from+back-elp197.jpg?v=90720",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7260/52+-+exterior-back+elevation-elp200.jpg?v=90729"
     ]},
-  {id:"back-to-the-island", iso:"Collins", name:"Back To The Island", link:"https://www.collinsvacationrentals.com/rentals/back-to-the-island", address:"964 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4702, julyDates:"7/25-8/1", julyNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest July price cannot be determined.", augRent:4470, augDates:"8/1-8/8", augNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest August price cannot be determined.", pool:false,
+  {id:"back-to-the-island", iso:"Collins", name:"Back To The Island", link:"https://www.collinsvacationrentals.com/rentals/back-to-the-island", address:"964 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:5505, julyDates:"7/11-7/18", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:5223, augDates:"8/1-8/8", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-04",5539],["07-11",5505],["07-25",5551],["08-01",5223]], julyChg:["up",314], augChg:["up",288], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/51321/47+-+exterior-back+elevation-elp016.jpg?v=89897",
       "https://photos.barefoot.com/v3ccln0929/images/properties/51321/DJI_20250518173915_0025_D.jpg?v=91507",
@@ -969,7 +1015,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/51321/Drone+Footage.jpg?v=91523",
       "https://photos.barefoot.com/v3ccln0929/images/properties/51321/Drone+Footage+2.png?v=91524"
     ]},
-  {id:"barefoot-dreams", iso:"Collins", name:"Barefoot Dreams", link:"https://www.collinsvacationrentals.com/rentals/barefoot-dreams", address:"1656 East Gulf Beach Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"beachview", area:"East End", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:3804, julyDates:"7/24-7/31", julyNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest July price cannot be determined.", augRent:3363, augDates:"8/7-8/14", augNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest August price cannot be determined.", pool:false,
+  {id:"barefoot-dreams", iso:"Collins", name:"Barefoot Dreams", link:"https://www.collinsvacationrentals.com/rentals/barefoot-dreams", address:"1656 East Gulf Beach Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"beachview", area:"East End", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:3817, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:3295, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-17",3817],["07-24",3817],["07-31",3742],["08-07",3295],["08-14",3295],["08-21",3295]], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/7134/%231.jpg?v=92902",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7134/%2337.jpg?v=92932",
@@ -1012,7 +1058,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/7134/%2339.jpg?v=92934",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7134/%2340.jpg?v=92933"
     ]},
-  {id:"beachfront-benefits", iso:"Collins", name:"Beachfront Benefits", link:"https://www.collinsvacationrentals.com/rentals/beachfront-benefits", address:"1620 Guava Trail, St. George Island, FL 32328", turnday:"Saturday", br:4, ba:4.0, sleeps:14, locpos:"oceanfront", area:"Plantation (West End)", crowd:"quiet", dogfee:"$75/dog, no weight limit", julyRent:null, julyDates:"", julyNote:"TOO EXPENSIVE", augRent:7102, augDates:"8/7-8/14", augNote:"10% Military discount", pool:true,
+  {id:"beachfront-benefits", iso:"Collins", name:"Beachfront Benefits", link:"https://www.collinsvacationrentals.com/rentals/beachfront-benefits", address:"1620 Guava Trail, St. George Island, FL 32328", turnday:"Saturday", br:4, ba:4.0, sleeps:14, locpos:"oceanfront", area:"Plantation (West End)", crowd:"quiet", dogfee:"$75/dog, no weight limit", julyRent:14184, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:8954, augDates:"8/21-8/28", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["07-03",14419],["07-10",14184],["07-17",14184],["07-24",14184],["07-31",14184],["08-07",14184],["08-14",9534],["08-21",8954]], julyChg:["quote"], augChg:["up",1113], pool:true,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/48608/1620+Guava+Trail+Drone-4.jpg?v=83907",
       "https://photos.barefoot.com/v3ccln0929/images/properties/48608/76+-+exterior-front+elevation-elp001.jpg?v=89598",
@@ -1028,7 +1074,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/48608/71+-+ground+level-hot+tub-elp008.jpg?v=89609",
       "https://photos.barefoot.com/v3ccln0929/images/properties/48608/73+-+exterior-beach+access-elp021.jpg?v=89596"
     ]},
-  {id:"beachfront-bliss", iso:"Collins", name:"Beachfront Bliss", link:"https://www.collinsvacationrentals.com/rentals/beachfront-bliss", address:"1000 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:4.0, sleeps:9, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:7338, julyDates:"7/17-7/24", julyNote:"2027 confirmed $6,495.", augRent:5631, augDates:"8/7-8/14", augNote:"2026 promo confirmed $4,950 (2027 Aug likely similar).", pool:true,
+  {id:"beachfront-bliss", iso:"Collins", name:"Beachfront Bliss", link:"https://www.collinsvacationrentals.com/rentals/beachfront-bliss", address:"1000 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:4.0, sleeps:9, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:7433, julyDates:"7/17-7/24", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:5665, augDates:"8/21-8/28", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-17",7433],["07-31",6733],["08-07",5711],["08-21",5665]], pool:true,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/36766/1000+E+Gorrie+Dr+Drone-11.jpg?v=83913",
       "https://photos.barefoot.com/v3ccln0929/images/properties/36766/1000+E+Gorrie+Dr+Drone-4.jpg?v=83912",
@@ -1079,7 +1125,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/36766/1000+E+Gorrie+Dr+Drone-9.jpg?v=83915",
       "https://photos.barefoot.com/v3ccln0929/images/properties/36766/1000+E+Gorrie+Dr+Drone-7.jpg?v=83917"
     ]},
-  {id:"beauvoir", iso:"Collins", name:"Beauvoir", link:"https://www.collinsvacationrentals.com/rentals/beauvoir", address:"1016 West Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:6, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:3974, julyDates:"7/24-7/31", julyNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest July price cannot be determined.", augRent:3007, augDates:"8/7-8/14", augNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest August price cannot be determined.", augUnavailable:true, pool:false,
+  {id:"beauvoir", iso:"Collins", name:"Beauvoir", link:"https://www.collinsvacationrentals.com/rentals/beauvoir", address:"1016 West Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:6, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:3978, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:2973, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-24",3978],["07-31",3834],["08-07",2973],["08-14",2973],["08-21",2973]], augChg:["open"], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/7142/Beauvior_01.JPG?v=7229",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7142/DJI_20260517165236_0446_D.jpg?v=95667",
@@ -1108,7 +1154,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/7142/LOR_3500__1_.jpg?v=22137",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7142/LOR_3502__1_.jpg?v=22138"
     ]},
-  {id:"daddys-money", iso:"Collins", name:"Daddy's Money", link:"https://www.collinsvacationrentals.com/rentals/daddys-money", address:"864 West Gulf Beach Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:6, locpos:"beachview", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4028, julyDates:"7/24-7/31", julyNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest July price cannot be determined.", augRent:2923, augDates:"8/7-8/14", augNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest August price cannot be determined.", pool:true,
+  {id:"daddys-money", iso:"Collins", name:"Daddy's Money", link:"https://www.collinsvacationrentals.com/rentals/daddys-money", address:"864 West Gulf Beach Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:6, locpos:"beachview", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:3978, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:2813, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",4018],["07-17",3978],["07-24",3978],["07-31",3811],["08-07",2813],["08-14",2859],["08-21",2876]], augChg:["down",110], pool:true,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/45299/864+W+Gulf+Beach+Dr+Drone-12.JPG?v=78406",
       "https://photos.barefoot.com/v3ccln0929/images/properties/45299/864+W+Gulf+Beach+Dr+Drone-2.JPG?v=78405",
@@ -1147,7 +1193,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/45299/864+W+Gulf+Beach+Dr+Drone-3.JPG?v=78404",
       "https://photos.barefoot.com/v3ccln0929/images/properties/45299/864+W+Gulf+Beach+Dr+Drone-10.JPG?v=78403"
     ]},
-  {id:"dapper-dolphin", iso:"Collins", name:"Dapper Dolphin", link:"https://www.collinsvacationrentals.com/rentals/dapper-dolphin", address:"508 East Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4001, julyDates:"7/25-8/1", julyNote:"10% Military discount", augRent:2964, augDates:"8/8-8/15", augNote:"10% Military discount", pool:false,
+  {id:"dapper-dolphin", iso:"Collins", name:"Dapper Dolphin", link:"https://www.collinsvacationrentals.com/rentals/dapper-dolphin", address:"508 East Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4460, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", augRent:3255, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["07-18",4460],["07-25",4460],["08-08",3255]], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/49418/DJI_20260210152000_0255_D.jpg?v=94418",
       "https://photos.barefoot.com/v3ccln0929/images/properties/49418/2+-+exterior-beach+access-_elp4919.jpg?v=89285",
@@ -1195,7 +1241,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/49418/41+-+exterior-beach+access-_elp4922.jpg?v=89277",
       "https://photos.barefoot.com/v3ccln0929/images/properties/49418/DJI_20260210152020_0256_D.jpg?v=94417"
     ]},
-  {id:"easy-does-it", iso:"Collins", name:"Easy Does It", link:"https://www.collinsvacationrentals.com/rentals/easy-does-it", address:"908 West Gorrie Dr., St. George Island, FL 32328", turnday:"Sunday", br:3, ba:3.5, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:5067, julyDates:"7/25-8/1", julyNote:"10% Military discount", augRent:3024, augDates:"8/8-8/15", augNote:"10% Military discount", pool:false,
+  {id:"easy-does-it", iso:"Collins", name:"Easy Does It", link:"https://www.collinsvacationrentals.com/rentals/easy-does-it", address:"908 West Gorrie Dr., St. George Island, FL 32328", turnday:"Sunday", br:3, ba:3.5, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:5746, julyDates:"7/18-7/25", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", augRent:null, augDates:"", augNote:"No bookable weeks in this window as of 12/22/26.", augUnavailable:true, wk:[["07-18",5746],["07-25",5889]], julyChg:["up",152], augChg:["booked"], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/49154/63+-+exterior-parking-elp005.jpg?v=86659",
       "https://photos.barefoot.com/v3ccln0929/images/properties/49154/2+-+908+West+Gorrie+Dr.-5.jpg?v=86596",
@@ -1275,7 +1321,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/49154/72+-+908+West+Gorrie+Dr.-12.jpg?v=86667",
       "https://photos.barefoot.com/v3ccln0929/images/properties/49154/54+-+high+res+floor+plans-combined-128482.jpg?v=86641"
     ]},
-  {id:"golden-ruhl", iso:"Collins", name:"Golden Ruhl", link:"https://www.collinsvacationrentals.com/rentals/golden-ruhl", address:"524 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4364, julyDates:"7/24-7/31", julyNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest July price cannot be determined.", augRent:3171, augDates:"7/31-8/7", augNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest August price cannot be determined.", pool:false,
+  {id:"golden-ruhl", iso:"Collins", name:"Golden Ruhl", link:"https://www.collinsvacationrentals.com/rentals/golden-ruhl", address:"524 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4540, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:3335, augDates:"8/21-8/28", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-03",5137],["07-10",4540],["07-17",4540],["07-24",4540],["07-31",4466],["08-07",3415],["08-14",3358],["08-21",3335]], julyChg:["up",176], augChg:["up",164], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/54186/%231.jpg?v=94902",
       "https://photos.barefoot.com/v3ccln0929/images/properties/54186/%232.jpg?v=94913",
@@ -1320,7 +1366,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/54186/DJI_20251219163545_0030_D.jpg?v=94942",
       "https://photos.barefoot.com/v3ccln0929/images/properties/54186/Drone+Footage+1.jpg?v=94943"
     ]},
-  {id:"good-times", iso:"Collins", name:"Good Times", link:"https://www.collinsvacationrentals.com/rentals/good-times", address:"456 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:3675, julyDates:"7/24-7/31", julyNote:"10% Military discount", augRent:2730, augDates:"8/7-8/14", augNote:"10% Military discount", pool:false,
+  {id:"good-times", iso:"Collins", name:"Good Times", link:"https://www.collinsvacationrentals.com/rentals/good-times", address:"456 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4098, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", augRent:3036, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["07-17",4098],["07-24",4098],["07-31",4029],["08-07",3100],["08-14",3036],["08-21",3335]], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/7222/1+-+20230520_110259.jpg?v=81414",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7222/2+-+20230520_110409.jpg?v=81411",
@@ -1360,7 +1406,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/7222/23+-+20230520_110527.jpg?v=81422",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7222/24+-+20230520_112816.jpg?v=81421"
     ]},
-  {id:"here-comes-sun", iso:"Collins", name:"Here Comes The Sun", link:"https://www.collinsvacationrentals.com/rentals/here-comes-the-sun", address:"1057 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:10, locpos:"secondrow", area:"Central Beach", crowd:"busy", dogfee:"Pet friendly, rules apply", julyRent:4670, julyDates:"7/24-7/31", julyNote:"10% Military discount", augRent:3720, augDates:"8/7-8/14", augNote:"10% Military discount", pool:true,
+  {id:"here-comes-sun", iso:"Collins", name:"Here Comes The Sun", link:"https://www.collinsvacationrentals.com/rentals/here-comes-the-sun", address:"1057 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:10, locpos:"secondrow", area:"Central Beach", crowd:"busy", dogfee:"Pet friendly, rules apply", julyRent:5223, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", augRent:4139, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["07-03",5958],["07-10",5223],["07-17",5223],["07-24",5223],["07-31",5143],["08-07",4150],["08-14",4139],["08-21",4139]], pool:true,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/40976/20211016_143318.jpg?v=69704",
       "https://photos.barefoot.com/v3ccln0929/images/properties/40976/1+-+Floor+Plan-Living+Room-_KLH6621.JPG?v=70090",
@@ -1375,7 +1421,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/40976/30+-+Floor+Plan-Pool-_KLH6538.JPG?v=70108",
       "https://photos.barefoot.com/v3ccln0929/images/properties/40976/22+-+Floor+Plan-View-_KLH6541.JPG?v=70094"
     ]},
-  {id:"in-turtle-time", iso:"Collins", name:"In Turtle Time", link:"https://www.collinsvacationrentals.com/rentals/in-turtle-time", address:"1156 East Gulf Beach Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"beachview", area:"East End", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:5266, julyDates:"7/24-7/31", julyNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest July price cannot be determined.", augRent:3819, augDates:"8/7-8/14", augNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest August price cannot be determined.", pool:true,
+  {id:"in-turtle-time", iso:"Collins", name:"In Turtle Time", link:"https://www.collinsvacationrentals.com/rentals/in-turtle-time", address:"1156 East Gulf Beach Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"beachview", area:"East End", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:6010, julyDates:"7/17-7/24", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4276, augDates:"8/21-8/28", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",6050],["07-17",6010],["07-24",6021],["07-31",5849],["08-07",4414],["08-14",4311],["08-21",4276]], julyChg:["up",196], pool:true,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/47200/1+-+1156+East+Gulf+Beach+Drive-1.jpg?v=83464",
       "https://photos.barefoot.com/v3ccln0929/images/properties/47200/2+-+1156+East+Gulf+Beach+Drive-3.jpg?v=83458",
@@ -1431,7 +1477,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/47200/48+-+1156+East+Gulf+Beach+Drive-9.jpg?v=83477",
       "https://photos.barefoot.com/v3ccln0929/images/properties/47200/49+-+1156+East+Gulf+Beach+Drive-11.jpg?v=83483"
     ]},
-  {id:"last-hurrah", iso:"Collins", name:"Last Hurrah", link:"https://www.collinsvacationrentals.com/rentals/last-hurrah", address:"432 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4526, julyDates:"7/24-7/31", julyNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest July price cannot be determined.", augRent:3332, augDates:"7/31-8/7", augNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest August price cannot be determined.", pool:false,
+  {id:"last-hurrah", iso:"Collins", name:"Last Hurrah", link:"https://www.collinsvacationrentals.com/rentals/last-hurrah", address:"432 East Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4558, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:3301, augDates:"8/21-8/28", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-17",4558],["07-24",4558],["07-31",4466],["08-07",3392],["08-14",3329],["08-21",3301]], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/54187/%231.jpg?v=94944",
       "https://photos.barefoot.com/v3ccln0929/images/properties/54187/%232.jpg?v=94953",
@@ -1479,7 +1525,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/54187/Drone+Footage+1.jpg?v=94987",
       "https://photos.barefoot.com/v3ccln0929/images/properties/54187/Drone+Footage+2.jpg?v=94988"
     ]},
-  {id:"nahale-kai", iso:"Collins", name:"Nahale Kai", link:"https://www.collinsvacationrentals.com/rentals/nahale-kai", address:"916 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:3697, julyDates:"7/25-8/1", julyNote:"(peak all July).", augRent:2802, augDates:"8/8-8/15", augNote:"; drops to $2,390/wk starting 8/8.", pool:false,
+  {id:"nahale-kai", iso:"Collins", name:"Nahale Kai", link:"https://www.collinsvacationrentals.com/rentals/nahale-kai", address:"916 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:3697, julyDates:"7/18-7/25", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:2744, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-11",3697],["07-18",3697],["07-25",3702],["08-01",3519],["08-08",2744],["08-15",2744],["08-22",2744]], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/7227/Photo_039.jpg?v=91982",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7227/Photo_034.jpg?v=91985",
@@ -1511,7 +1557,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/7227/Photo_036.jpg?v=91984",
       "https://photos.barefoot.com/v3ccln0929/images/properties/7227/Photo_037.jpg?v=92005"
     ]},
-  {id:"one-fish-two-fish", iso:"Collins", name:"One Fish Two Fish", link:"https://www.collinsvacationrentals.com/rentals/one-fish-two-fish", address:"400 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:9, locpos:"oceanfront", area:"Central Beach", crowd:"busy", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:7400, julyDates:"7/25-8/1", julyNote:"10% Military discount", augRent:5366, augDates:"8/8-8/15", augNote:"10% Military discount", pool:true,
+  {id:"one-fish-two-fish", iso:"Collins", name:"One Fish Two Fish", link:"https://www.collinsvacationrentals.com/rentals/one-fish-two-fish", address:"400 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:9, locpos:"oceanfront", area:"Central Beach", crowd:"busy", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:9046, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", augRent:6320, augDates:"8/22-8/29", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["07-25",9046],["08-01",8306],["08-15",6446],["08-22",6320]], julyChg:["up",876], augChg:["up",396], pool:true,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/46180/1+-+400+W+Gorrie+Dr+Drone-7.JPG?v=78875",
       "https://photos.barefoot.com/v3ccln0929/images/properties/46180/2+-+400+W+Gorrie+Dr+Drone-2.JPG?v=78871",
@@ -1557,7 +1603,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/46180/46+-+400+W+Gorrie+Dr+Drone-4.JPG?v=78876",
       "https://photos.barefoot.com/v3ccln0929/images/properties/46180/47+-+400+W+Gorrie+Dr+Drone-5.JPG?v=78873"
     ]},
-  {id:"sea-grace", iso:"Collins", name:"Sea Grace", link:"https://www.collinsvacationrentals.com/rentals/sea-grace", address:"932 West Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4346, julyDates:"7/31-8/7", julyNote:"10% AARP discount", augRent:2954, augDates:"8/7-8/14", augNote:"10% AARP discount", pool:false,
+  {id:"sea-grace", iso:"Collins", name:"Sea Grace", link:"https://www.collinsvacationrentals.com/rentals/sea-grace", address:"932 West Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:10, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:4954, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% AARP discount offered by the company.", augRent:3398, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% AARP discount offered by the company.", wk:[["07-24",4954],["07-31",4822],["08-14",3398]], julyChg:["up",156], augChg:["up",137], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/31787/%231.jpg?v=92288",
       "https://photos.barefoot.com/v3ccln0929/images/properties/31787/%232.jpg?v=92284",
@@ -1605,7 +1651,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/31787/floorplan-main+level-2_932-west-gorrie-drive-eastpoint-florida-united-states_0_371121.jpg?v=92249",
       "https://photos.barefoot.com/v3ccln0929/images/properties/31787/high+res+floor+plans-floor+plan+(labels+%26+measurements)-137686-fp.jpg?v=92254"
     ]},
-  {id:"sea-hock", iso:"Collins", name:"Sea Hock", link:"https://www.collinsvacationrentals.com/rentals/sea-hock", address:"824 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"$100, 1 dog only <35lb", julyRent:4166, julyDates:"7/25-8/1", julyNote:"5% Military discount", augRent:3348, augDates:"8/8-8/15", augNote:"5% Military discount", pool:false,
+  {id:"sea-hock", iso:"Collins", name:"Sea Hock", link:"https://www.collinsvacationrentals.com/rentals/sea-hock", address:"824 West Gorrie Drive, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"$100, 1 dog only <35lb", julyRent:4621, julyDates:"7/11-7/18", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 5% Military discount offered by the company.", augRent:3455, augDates:"8/22-8/29", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 5% Military discount offered by the company.", wk:[["07-04",4890],["07-11",4621],["07-18",4638],["07-25",4644],["08-08",3490],["08-15",3478],["08-22",3455]], augChg:["up",107], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/33857/%231.jpg?v=94674",
       "https://photos.barefoot.com/v3ccln0929/images/properties/33857/%233.jpg?v=94685",
@@ -1620,7 +1666,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/33857/%2323.jpg?v=94690",
       "https://photos.barefoot.com/v3ccln0929/images/properties/33857/%2325.jpg?v=94691"
     ]},
-  {id:"shangrila", iso:"Collins", name:"Shangrila", link:"https://www.collinsvacationrentals.com/rentals/shangrila", address:"816 West Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:6, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:null, julyDates:"", julyNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest July price cannot be determined.", augRent:2807, augDates:"8/7-8/14", augNote:"live 2027 calendar shows availability only, with no weekly dollar prices; lowest August price cannot be determined.", pool:false,
+  {id:"shangrila", iso:"Collins", name:"Shangrila", link:"https://www.collinsvacationrentals.com/rentals/shangrila", address:"816 West Gorrie Drive, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:6, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:null, julyDates:"", julyNote:"No bookable weeks in this window as of 12/22/26.", julyUnavailable:true, augRent:3455, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-31",3455],["08-07",3455]], augChg:["up",356], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/46479/1+-+exterior-main-elp002.jpg?v=80628",
       "https://photos.barefoot.com/v3ccln0929/images/properties/46479/2+-+exterior-front+elevation-elp008.jpg?v=80636",
@@ -1661,7 +1707,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/46479/37+-+exterior-parking-elp025.jpg?v=80635",
       "https://photos.barefoot.com/v3ccln0929/images/properties/46479/38-exterior-back+elevation-elp018.jpg?v=80634"
     ]},
-  {id:"sol-seaker", iso:"Collins", name:"Sol Seaker", link:"https://www.collinsvacationrentals.com/rentals/sol-seaker", address:"1200 Sandy Lane, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:5217, julyDates:"7/25-8/1", julyNote:"10% Military discount", augRent:4023, augDates:"8/15-8/22", augNote:"10% Military discount", pool:false,
+  {id:"sol-seaker", iso:"Collins", name:"Sol Seaker", link:"https://www.collinsvacationrentals.com/rentals/sol-seaker", address:"1200 Sandy Lane, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:5838, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", augRent:4437, augDates:"8/22-8/29", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["07-04",5866],["07-11",5843],["07-18",5838],["07-25",5838],["08-15",5223],["08-22",4437]], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/28496/2+-+Exterior-View+From+Back-_KLH5257.JPG?v=72066",
       "https://photos.barefoot.com/v3ccln0929/images/properties/28496/3+-+Sol-Seaker_002.JPG?v=72055",
@@ -1707,7 +1753,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/28496/9+-+Plantation+Walking+Trails.jpg?v=72078",
       "https://photos.barefoot.com/v3ccln0929/images/properties/28496/10+-+Plantation+Bike+Path.jpg?v=72083"
     ]},
-  {id:"the-ruby-pearl", iso:"Collins", name:"The Ruby Pearl", link:"https://www.collinsvacationrentals.com/rentals/the-ruby-pearl", address:"1732 Lilac Lane, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.5, sleeps:8, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:5204, julyDates:"7/24-7/31", julyNote:".", augRent:3806, augDates:"8/7-8/14", augNote:".", pool:false,
+  {id:"the-ruby-pearl", iso:"Collins", name:"The Ruby Pearl", link:"https://www.collinsvacationrentals.com/rentals/the-ruby-pearl", address:"1732 Lilac Lane, St. George Island, FL 32328", turnday:"Saturday", br:3, ba:2.5, sleeps:8, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:5929, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4052, augDates:"8/21-8/28", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",5975],["07-17",5952],["07-24",5929],["07-31",5315],["08-07",5424],["08-14",4098],["08-21",4052]], julyChg:["up",184], augChg:["down",150], pool:false,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/54068/1+-+Exterior-Back+Elevation-_KLH6204.JPG?v=94717",
       "https://photos.barefoot.com/v3ccln0929/images/properties/54068/1.5+-+1st+Floor-Porch-_KLH6335.JPG?v=94719",
@@ -1755,7 +1801,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/54068/9+-+Plantation+Walking+Trails.jpg?v=94761",
       "https://photos.barefoot.com/v3ccln0929/images/properties/54068/10+-+Plantation+Bike+Path.jpg?v=94721"
     ]},
-  {id:"watercolor", iso:"Collins", name:"Watercolor", link:"https://www.collinsvacationrentals.com/rentals/watercolor", address:"1224 Sandy Lane, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:3.5, sleeps:11, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:8593, julyDates:"7/25-8/1", julyNote:"10% Military discount", augRent:5714, augDates:"8/8-8/15", augNote:"10% Military discount", pool:true,
+  {id:"watercolor", iso:"Collins", name:"Watercolor", link:"https://www.collinsvacationrentals.com/rentals/watercolor", address:"1224 Sandy Lane, St. George Island, FL 32328", turnday:"Sunday", br:3, ba:3.5, sleeps:11, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Not disclosed on property page; site says Pet Friendly (rules apply).", julyRent:9643, julyDates:"7/18-7/25", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", augRent:6693, augDates:"8/22-8/29", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees). 10% Military discount offered by the company.", wk:[["07-04",9643],["07-11",9643],["07-18",9643],["07-25",9924],["08-08",7083],["08-15",6773],["08-22",6693]], augChg:["up",385], pool:true,
     photos:[
       "https://photos.barefoot.com/v3ccln0929/images/properties/50810/1224+Sandy+Lane+Drone-3.jpg?v=88526",
       "https://photos.barefoot.com/v3ccln0929/images/properties/50810/1224+Sandy+Lane+Drone-1.jpg?v=88524",
@@ -1838,7 +1884,7 @@ const BASE_DATA = [
       "https://photos.barefoot.com/v3ccln0929/images/properties/50810/9+-+Plantation+Walking+Trails.jpg?v=89461",
       "https://photos.barefoot.com/v3ccln0929/images/properties/50810/10+-+Plantation+Bike+Path.jpg?v=89465"
     ]},
-  {id:"adream", iso:"Fickling", name:"A Dream to Sea", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/adream/", address:"1128 E Gulf Beach Drive, St. George Island, FL", turnday:"Saturday", br:5, ba:6.0, sleeps:16, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:14923, julyDates:"7/24-7/31", julyNote:"TBD - call for quote.", augRent:8657, augDates:"8/21-8/28", augNote:"TBD - call for quote.", pool:true,
+  {id:"adream", iso:"Fickling", name:"A Dream to Sea", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/adream/", address:"1128 E Gulf Beach Drive, St. George Island, FL", turnday:"Saturday", br:5, ba:6.0, sleeps:16, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:13216, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:13216, augDates:"7/31-8/7", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-17",13216],["07-24",13216],["07-31",13216]], julyChg:["down",1707], augChg:["up",4559], pool:true,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/27030/Screenshot+2025-06-16+160151.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/27030/IMG_4988.jpeg",
@@ -1904,7 +1950,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/27030/ADreamToSea_Floor2_kwpwdd1ii0u312tshkgzg18qb.png",
       "https://www.ficklingvacationrentals.com/unitimages/27030/ADreamToSea_Floor4_kwpwdd1ii0u312tshkgzg18qb.png"
     ]},
-  {id:"aseasio", iso:"Fickling", name:"A Seaside Retreat", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/aseasio/", address:"1924 Nautilus Drive, St. George Island , FL", turnday:"Saturday", br:4, ba:3.0, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:9155, julyDates:"7/24-7/31", julyNote:"TBD - call for quote.", augRent:7155, augDates:"8/7-8/14", augNote:"TBD - call for quote.", pool:true,
+  {id:"aseasio", iso:"Fickling", name:"A Seaside Retreat", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/aseasio/", address:"1924 Nautilus Drive, St. George Island , FL", turnday:"Saturday", br:4, ba:3.0, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:9228, julyDates:"7/17-7/24", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:6822, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-17",9228],["07-31",9155],["08-07",7155],["08-14",6822],["08-21",6822]], augChg:["down",333], pool:true,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/21875/SR107974-FS-StandardF.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/21875/SR505982F.jpg",
@@ -1934,7 +1980,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/21875/SR107980-FS-StandardF.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/21875/SR506088_HDRF.jpg"
     ]},
-  {id:"aturtle", iso:"Fickling", name:"A Turtle Manor", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/aturtle/", address:"1832 Sea Oat Dr., St. George Island, FL", turnday:"Sunday", br:4, ba:3.0, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:7701, julyDates:"7/25-8/1", julyNote:"CONFIRMED via automated calendar scan (lowest July 2027 week).", augRent:5817, augDates:"8/8-8/15", augNote:"CONFIRMED via automated calendar scan (lowest August 2027 week).", pool:false,
+  {id:"aturtle", iso:"Fickling", name:"A Turtle Manor", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/aturtle/", address:"1832 Sea Oat Dr., St. George Island, FL", turnday:"Sunday", br:4, ba:3.0, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:7701, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:5818, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-04",8094],["07-11",8094],["07-18",7701],["07-25",7701],["08-01",7701],["08-08",5818],["08-15",5818],["08-22",5818]], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/6835/1842-5.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/6835/3_image_9bry9mno5y.jpg",
@@ -1991,7 +2037,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/6835/DP9.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/6835/P6.jpeg"
     ]},
-  {id:"array", iso:"Fickling", name:"Array of Sunshine", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/array/", address:"156 E Gorrie Dr., St George Island, FL", turnday:"Sunday", br:3, ba:3.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:5417, julyDates:"7/25-8/1", julyNote:"CONFIRMED via automated calendar scan (lowest July 2027 week).", augRent:4053, augDates:"8/8-8/15", augNote:"CONFIRMED via automated calendar scan (lowest August 2027 week).", pool:false,
+  {id:"array", iso:"Fickling", name:"Array of Sunshine", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/array/", address:"156 E Gorrie Dr., St George Island, FL", turnday:"Sunday", br:3, ba:3.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:5418, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4053, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-04",6670],["07-11",6670],["07-18",5418],["07-25",5418],["08-01",5418],["08-08",4053],["08-15",4053],["08-22",4053]], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/20803/D13F.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/20803/A7R04874F.jpg",
@@ -2034,7 +2080,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/20803/D6F2m.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/20803/D11F.jpg"
     ]},
-  {id:"beachfr", iso:"Fickling", name:"Beach Front, Baby!", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/beachfr/", address:"252 E Gorrie Dr., St. George Island, FL", turnday:"Sunday", br:3, ba:2.5, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:3646, julyDates:"7/25-8/1", julyNote:"TBD - call for quote.", augRent:2621, augDates:"8/8-8/15", augNote:"TBD - call for quote.", pool:false,
+  {id:"beachfr", iso:"Fickling", name:"Beach Front, Baby!", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/beachfr/", address:"252 E Gorrie Dr., St. George Island, FL", turnday:"Sunday", br:3, ba:2.5, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:3646, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:2622, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-04",3936],["07-11",3936],["07-18",3646],["07-25",3646],["08-01",3646],["08-08",2622],["08-15",2622],["08-22",2622]], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/19728/thumbnail_IMG_6409.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/19728/252-12.jpg",
@@ -2069,7 +2115,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/19728/4561470125.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/19728/252-F.jpg"
     ]},
-  {id:"bfbetty", iso:"Fickling", name:"Beachfront Betty", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/bfbetty/", address:"1716 Magnolia Rd., St. George Island, FL", turnday:"Saturday", br:5, ba:5.5, sleeps:14, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:null, julyDates:"", julyNote:"TBD - call for quote.", augRent:8668, augDates:"8/7-8/14", augNote:"TBD - call for quote.", pool:true,
+  {id:"bfbetty", iso:"Fickling", name:"Beachfront Betty", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/bfbetty/", address:"1716 Magnolia Rd., St. George Island, FL", turnday:"Saturday", br:5, ba:5.5, sleeps:14, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:13888, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:7799, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-17",13888],["07-24",13888],["07-31",13888],["08-07",8669],["08-14",7799],["08-21",7799]], julyChg:["quote"], augChg:["down",869], pool:true,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/24921/DJI_0091-Final-FocusRAD.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/24921/SR504924-Final-Motion.jpeg",
@@ -2128,7 +2174,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/24921/DJI_0105-Final-FocusRAD.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/24921/DJI_0106-Final-FocusRAD.jpg"
     ]},
-  {id:"beachrgt", iso:"Fickling", name:"Beachin It Right", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/beachrgt/", address:"1416 Camellia Ct, St George Island, FL", turnday:"Sunday", br:5, ba:5.0, sleeps:12, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:8197, julyDates:"7/25-8/1", julyNote:"TBD - call for quote.", augRent:6660, augDates:"8/8-8/15", augNote:"TBD - call for quote.", pool:false,
+  {id:"beachrgt", iso:"Fickling", name:"Beachin It Right", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/beachrgt/", address:"1416 Camellia Ct, St George Island, FL", turnday:"Sunday", br:5, ba:5.0, sleeps:12, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:8197, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:6661, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-11",9335],["07-18",8197],["07-25",8197],["08-01",8197],["08-08",6661],["08-15",6661],["08-22",6661]], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/25980/D12F.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/25980/D1F.jpg",
@@ -2185,7 +2231,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/25980/SR601353_HDRF.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/25980/SR601358_HDRF.jpg"
     ]},
-  {id:"casasol", iso:"Fickling", name:"Casa Del Sol", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/casasol/", address:"1204 Sandy Ln., St. George Island, FL", turnday:"Saturday", br:4, ba:4.0, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:8676, julyDates:"7/24-7/31", julyNote:"TBD - call for quote.", augRent:6940, augDates:"8/7-8/14", augNote:"TBD - call for quote.", pool:true,
+  {id:"casasol", iso:"Fickling", name:"Casa Del Sol", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/casasol/", address:"1204 Sandy Ln., St. George Island, FL", turnday:"Saturday", br:4, ba:4.0, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:8677, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:6651, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-24",8677],["07-31",8677],["08-07",6940],["08-14",6651],["08-21",6651]], augChg:["down",289], pool:true,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/6840/Drone+1204+Sandy+Lane-6.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/6840/Drone+1204+Sandy+Lane-1.jpg",
@@ -2232,7 +2278,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/6840/Drone+1204+Sandy+Lane-8.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/6840/1204+Sandy+Lane-3.jpg"
     ]},
-  {id:"diamond", iso:"Fickling", name:"Diamond Beach", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/diamond/", address:"616 E. Gorrie Dr., St. George Island, FL", turnday:"Sunday", br:5, ba:4.5, sleeps:12, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:null, julyDates:"2027-07-25-2027-08-01", julyNote:"CONFIRMED via automated calendar scan (lowest July 2027 week).", augRent:7657, augDates:"8/8-8/15", augNote:"CONFIRMED via automated calendar scan (lowest August 2027 week).", pool:true,
+  {id:"diamond", iso:"Fickling", name:"Diamond Beach", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/diamond/", address:"616 E. Gorrie Dr., St. George Island, FL", turnday:"Sunday", br:5, ba:4.5, sleeps:12, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:10360, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:7657, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-25",10360],["08-01",10360],["08-08",7657],["08-15",7657],["08-22",7657]], julyChg:["quote"], pool:true,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/6843/D9.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/6843/_SR68919.jpeg",
@@ -2280,7 +2326,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/6843/D8.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/6843/D11.jpg"
     ]},
-  {id:"gocoas", iso:"Fickling", name:"Going Coastal", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/gocoas/", address:"440 E Gorrie Drive, St. George Island, FL", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:5022, julyDates:"", julyNote:"TBD - call for quote.", augRent:4128, augDates:"8/7-8/14", augNote:"TBD - call for quote.", pool:false,
+  {id:"gocoas", iso:"Fickling", name:"Going Coastal", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/gocoas/", address:"440 E Gorrie Drive, St. George Island, FL", turnday:"Saturday", br:3, ba:2.0, sleeps:8, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:5023, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4096, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",5803],["07-17",5803],["07-24",5023],["07-31",4405],["08-07",4129],["08-14",4096],["08-21",4096]], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/15007/440+E+Gorrie+Dr-17.JPG",
       "https://www.ficklingvacationrentals.com/unitimages/15007/440+E+Gorrie+Dr-31.JPG",
@@ -2313,7 +2359,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/15007/440+E+Gorrie+Dr+Drone-3.JPG",
       "https://www.ficklingvacationrentals.com/unitimages/15007/440+E+Gorrie+Dr+Drone-15.JPG"
     ]},
-  {id:"ivywav", iso:"Fickling", name:"Ivy Waves", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/ivywav/", address:"1620 Ivy Way, St. George Island, FL", turnday:"Saturday", br:4, ba:4.0, sleeps:12, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:9335, julyDates:"7/24-7/31", julyNote:"TBD - call for quote.", augRent:5433, augDates:"8/7-8/14", augNote:"TBD - call for quote.", pool:true,
+  {id:"ivywav", iso:"Fickling", name:"Ivy Waves", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/ivywav/", address:"1620 Ivy Way, St. George Island, FL", turnday:"Saturday", br:4, ba:4.0, sleeps:12, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:9335, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4783, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-03",10473],["07-10",10473],["07-24",9335],["08-07",5433],["08-14",4783]], augChg:["down",650], pool:true,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/28626/D1.jpeg",
       "https://www.ficklingvacationrentals.com/unitimages/28626/A7N00621.jpg",
@@ -2391,7 +2437,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/28626/D10M.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/28626/D11.jpeg"
     ]},
-  {id:"kakis", iso:"Fickling", name:"Kaki's Cottage", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/kakis/", address:"1064 W GORRIE DRIVE, St. George Island , FL", turnday:"Sunday", br:4, ba:3.0, sleeps:11, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:7204, julyDates:"7/25-8/1", julyNote:"CONFIRMED via automated calendar scan (lowest July 2027 week).", augRent:5796, augDates:"8/8-8/15", augNote:"CONFIRMED via automated calendar scan (lowest August 2027 week).", pool:false,
+  {id:"kakis", iso:"Fickling", name:"Kaki's Cottage", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/kakis/", address:"1064 W GORRIE DRIVE, St. George Island , FL", turnday:"Sunday", br:4, ba:3.0, sleeps:11, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:6755, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:5796, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-18",6755],["07-25",6755],["08-01",6755],["08-08",5796],["08-15",5796],["08-22",5796]], julyChg:["down",449], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/24336/DJI_20240226143809_0005_D_FOMO01F.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/24336/SR107795F.jpg",
@@ -2447,7 +2493,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/24336/DJI_20240226144036_0023_D_FOMO01F.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/24336/DJI_20240226143934_0014_D_FOMO01F.jpg"
     ]},
-  {id:"onisla", iso:"Fickling", name:"On Island Time", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/onisla/", address:"556 W Gorrie Dr., St. George Island , FL", turnday:"Saturday", br:4, ba:4.0, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:null, julyDates:"2027-07-31-2027-08-07", julyNote:"CONFIRMED via automated calendar scan (lowest July 2027 week).", augRent:7871, augDates:"8/7-8/14", augNote:"CONFIRMED via automated calendar scan (lowest August 2027 week).", pool:true,
+  {id:"onisla", iso:"Fickling", name:"On Island Time", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/onisla/", address:"556 W Gorrie Dr., St. George Island , FL", turnday:"Saturday", br:4, ba:4.0, sleeps:10, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:12855, julyDates:"7/17-7/24", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:7156, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-17",12855],["08-07",7953],["08-14",7156],["08-21",7156]], julyChg:["quote"], augChg:["down",715], pool:true,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/19805/556+W+Gulf+Beach-43.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/19805/SR509584-Final-MotionRAD.jpg",
@@ -2496,7 +2542,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/19805/556+W+Gulf+Beach-1.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/19805/556+W+Gulf+Beach-46.jpg"
     ]},
-  {id:"onechc", iso:"Fickling", name:"One Charleston Place C", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/onechc/", address:"40 W Gorrie Dr., St. George Island , FL", turnday:"Saturday", br:3, ba:3.5, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Busy", dogfee:"Pet friendly, rules apply", julyRent:7327, julyDates:"7/24-7/31", julyNote:"CONFIRMED via automated calendar scan (lowest July 2027 week).", augRent:5200, augDates:"8/7-8/14", augNote:"CONFIRMED via automated calendar scan (lowest August 2027 week).", pool:false,
+  {id:"onechc", iso:"Fickling", name:"One Charleston Place C", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/onechc/", address:"40 W Gorrie Dr., St. George Island , FL", turnday:"Saturday", br:3, ba:3.5, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Busy", dogfee:"Pet friendly, rules apply", julyRent:7327, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4846, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",7327],["07-17",7327],["07-24",7327],["07-31",7327],["08-07",5201],["08-14",4846],["08-21",4846]], augChg:["down",354], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/21299/mains.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/21299/4235B281-32A8-4E4E-8F8F-9AA9C6B0F202.jpeg",
@@ -2529,7 +2575,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/21299/74E8FD6B-63BF-482C-845D-7E02C59D3AA1.jpeg",
       "https://www.ficklingvacationrentals.com/unitimages/21299/3E433B96-8CF1-4F8E-80AC-DE41C8198E68.jpeg"
     ]},
-  {id:"onechd", iso:"Fickling", name:"One Charleston Place D", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/onechd/", address:"44 W. Gorrie Dr., St. George Island, FL", turnday:"Saturday", br:3, ba:3.5, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Busy", dogfee:"Pet friendly, rules apply", julyRent:7191, julyDates:"7/24-7/31", julyNote:"CONFIRMED via automated calendar scan (lowest July 2027 week).", augRent:5191, augDates:"8/7-8/14", augNote:"CONFIRMED via automated calendar scan (lowest August 2027 week).", pool:false,
+  {id:"onechd", iso:"Fickling", name:"One Charleston Place D", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/onechd/", address:"44 W. Gorrie Dr., St. George Island, FL", turnday:"Saturday", br:3, ba:3.5, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Busy", dogfee:"Pet friendly, rules apply", julyRent:7192, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4859, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",7340],["07-17",7213],["07-24",7192],["07-31",7192],["08-07",5192],["08-14",4859],["08-21",4859]], augChg:["down",332], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/21535/17178B2F-4867-4B1A-822E-1B609E7C7361.jpeg",
       "https://www.ficklingvacationrentals.com/unitimages/21535/C3A176FD-169F-4184-9D65-53F13DB7358F.jpeg",
@@ -2566,7 +2612,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/21535/DJI_0713-S-StandardL.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/21535/DJI_0716-S-Standard.jpeg"
     ]},
-  {id:"seapin", iso:"Fickling", name:"Sea Pines", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/seapin/", address:"1724 E Gulf Beach Drive, St. George Island , FL", turnday:"Sunday", br:3, ba:3.0, sleeps:9, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:5518, julyDates:"7/25-8/1", julyNote:"CONFIRMED via automated calendar scan (lowest July 2027 week).", augRent:4147, augDates:"8/8-8/15", augNote:"CONFIRMED via automated calendar scan (lowest August 2027 week).", pool:false,
+  {id:"seapin", iso:"Fickling", name:"Sea Pines", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/seapin/", address:"1724 E Gulf Beach Drive, St. George Island , FL", turnday:"Sunday", br:3, ba:3.0, sleeps:9, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:5519, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4147, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-11",5519],["07-18",5519],["07-25",5519],["08-01",5519],["08-08",4147],["08-15",4147]], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/21807/1724+E+Gulf+Beach+Dr+Drone-4.JPG",
       "https://www.ficklingvacationrentals.com/unitimages/21807/1724+E+Gulf+Beach+Dr-39.jpg",
@@ -2615,7 +2661,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/21807/1724+E+Gulf+Beach+Dr+Drone-1.JPG",
       "https://www.ficklingvacationrentals.com/unitimages/21807/1724+E+Gulf+Beach+Dr+Drone-2.JPG"
     ]},
-  {id:"seashel", iso:"Fickling", name:"Seashells by the Seashore", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/seashel/", address:"2246 Sailfish Dr., St. George Island, FL", turnday:"Saturday", br:5, ba:5.0, sleeps:15, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:null, julyDates:"2027-07-31-2027-08-07", julyNote:"CONFIRMED via automated calendar scan (lowest July 2027 week).", augRent:8024, augDates:"8/7-8/14", augNote:"CONFIRMED via automated calendar scan (lowest August 2027 week).", pool:true,
+  {id:"seashel", iso:"Fickling", name:"Seashells by the Seashore", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/seashel/", address:"2246 Sailfish Dr., St. George Island, FL", turnday:"Saturday", br:5, ba:5.0, sleeps:15, locpos:"oceanfront", area:"Plantation (West End)", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:10184, julyDates:"7/17-7/24", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:7054, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",10184],["07-17",10184],["07-24",10184],["07-31",10184],["08-07",7501],["08-14",7054],["08-21",7054]], julyChg:["quote"], augChg:["down",970], pool:true,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/14730/D12.jpeg",
       "https://www.ficklingvacationrentals.com/unitimages/14730/D1.jpeg",
@@ -2681,7 +2727,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/14730/DP5(1).jpg",
       "https://www.ficklingvacationrentals.com/unitimages/14730/DP9.jpg"
     ]},
-  {id:"wortht", iso:"Fickling", name:"Worth the Wait", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/wortht/", address:"1660 E Gulf Beach Drive , St. George Island , FL", turnday:"Sunday", br:3, ba:3.0, sleeps:7, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:7883, julyDates:"7/25-8/1", julyNote:"TBD - call for quote.", augRent:7308, augDates:"8/7-8/14", augNote:"TBD - call for quote.", pool:false,
+  {id:"wortht", iso:"Fickling", name:"Worth the Wait", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/wortht/", address:"1660 E Gulf Beach Drive , St. George Island , FL", turnday:"Sunday", br:3, ba:3.0, sleeps:7, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:7883, julyDates:"7/25-8/1", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:7308, augDates:"8/8-8/15", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-04",7883],["07-11",7883],["07-18",7883],["07-25",7883],["08-01",7883],["08-08",7308],["08-15",7308],["08-22",7308]], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/22130/_DSC2143-Final4.jpeg",
       "https://www.ficklingvacationrentals.com/unitimages/22130/1660-1.jpg",
@@ -2724,7 +2770,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/22130/_DSC2207-Final4.jpeg",
       "https://www.ficklingvacationrentals.com/unitimages/22130/_DSC2030-Final4.jpeg"
     ]},
-  {id:"poparadise", iso:"Fickling", name:"Peace of Paradise", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/peapar/", address:"1712 E Gulf Beach Drive , St. George Island , FL", turnday:"Saturday", br:3, ba:3.0, sleeps:10, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:7484, julyDates:"7/17-7/24", julyNote:"TBD - call for quote.", augRent:5733, augDates:"8/7-8/14", augNote:"TBD - call for quote.", pool:false,
+  {id:"poparadise", iso:"Fickling", name:"Peace of Paradise", link:"https://www.ficklingvacationrentals.com/vacation-rentals/rental/peapar/", address:"1712 E Gulf Beach Drive , St. George Island , FL", turnday:"Saturday", br:3, ba:3.0, sleeps:10, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly, rules apply", julyRent:7484, julyDates:"7/10-7/17", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:5441, augDates:"8/14-8/21", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",7484],["07-17",7484],["07-31",7484],["08-07",5733],["08-14",5441],["08-21",5441]], augChg:["down",292], pool:false,
     photos:[
       "https://www.ficklingvacationrentals.com/unitimages/21871/_DSC4229_HDRRAD.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/21871/DJI_0049-Final-Motion.jpeg",
@@ -2765,7 +2811,7 @@ const BASE_DATA = [
       "https://www.ficklingvacationrentals.com/unitimages/21871/SR501168RAD-Final-Standard.jpg",
       "https://www.ficklingvacationrentals.com/unitimages/21871/SR501154RAD-Final-Focus.jpg"
     ]},
-  {id:"firstbeach", iso:"Sandcastles", name:"1st To The Beach", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/1sttothe/", address:"1868 Sunset Dr, Saint George Island, FL 32328", turnday:"Saturday", br:5, ba:5.0, sleeps:14, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly", julyRent:9659, julyDates:"7/24-7/31", julyNote:"TBD - call for quote", augRent:8560, augDates:"8/7-8/14", augNote:"TBD - call for quote", pool:false,
+  {id:"firstbeach", iso:"Sandcastles", name:"1st To The Beach", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/1sttothe/", address:"1868 Sunset Dr, Saint George Island, FL 32328", turnday:"Saturday", br:5, ba:5.0, sleeps:14, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly", julyRent:9659, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:8561, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",9659],["07-24",9659],["07-31",8561],["08-07",8561],["08-14",8561],["08-21",8561]], pool:false,
     photos:[
       "https://www.sandcastlesvacationrentals.com/unitimages/6854/Array_1868SunsetDr-5.jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/6854/Array_1868SunsetDr-6.jpg",
@@ -2815,7 +2861,7 @@ const BASE_DATA = [
       "https://www.sandcastlesvacationrentals.com/unitimages/6854/Array_1868SunsetDr-99.jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/6854/Array_1868SunsetDr-100.jpg"
     ]},
-  {id:"sandyturtle", iso:"Sandcastles", name:"The Sandy Turtle", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/thesandyturtle/", address:"158 East Gorrie Drive, Saint George Island, FL 32328", turnday:"Saturday", br:3, ba:3.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Busy", dogfee:"Pet friendly", julyRent:4785, julyDates:"7/24-7/31", julyNote:"TBD - call for quote", augRent:4058, augDates:"8/7-8/14", augNote:"TBD - call for quote", pool:false,
+  {id:"sandyturtle", iso:"Sandcastles", name:"The Sandy Turtle", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/thesandyturtle/", address:"158 East Gorrie Drive, Saint George Island, FL 32328", turnday:"Saturday", br:3, ba:3.0, sleeps:8, locpos:"oceanfront", area:"Central Beach", crowd:"Busy", dogfee:"Pet friendly", julyRent:4785, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4058, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-03",4785],["07-10",4785],["07-17",4785],["07-24",4785],["07-31",4058],["08-07",4058],["08-14",4058]], pool:false,
     photos:[
       "https://www.sandcastlesvacationrentals.com/unitimages/7043/IMG_7927.jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/7043/IMG_7928.jpg",
@@ -2849,7 +2895,7 @@ const BASE_DATA = [
       "https://www.sandcastlesvacationrentals.com/unitimages/7043/IMG_7917.jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/7043/IMG_7924.jpg"
     ]},
-  {id:"svplay", iso:"Sandcastles", name:"Sea Vous Play", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/seavous/", address:"1328 E Gulf Beach Dr, Eastpoint, FL 32328", turnday:"Saturday", br:3, ba:3.0, sleeps:10, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly", julyRent:6997, julyDates:"7/24-7/31", julyNote:"TBD - call for quote", augRent:6610, augDates:"8/7-8/14", augNote:"TBD - call for quote", pool:true,
+  {id:"svplay", iso:"Sandcastles", name:"Sea Vous Play", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/seavous/", address:"1328 E Gulf Beach Dr, Eastpoint, FL 32328", turnday:"Saturday", br:3, ba:3.0, sleeps:10, locpos:"oceanfront", area:"East End", crowd:"Quiet", dogfee:"Pet friendly", julyRent:6997, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:6611, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-24",6997],["07-31",6611],["08-07",6611],["08-14",6611],["08-21",6611]], pool:true,
     photos:[
       "https://www.sandcastlesvacationrentals.com/unitimages/6864/IMG_3383.jpeg",
       "https://www.sandcastlesvacationrentals.com/unitimages/6864/1-web-or-mls-FDP00012.JPG",
@@ -2883,7 +2929,7 @@ const BASE_DATA = [
       "https://www.sandcastlesvacationrentals.com/unitimages/6864/12-web-or-mls-FDP00028.jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/6864/5-web-or-mls-FDP00006.JPG"
     ]},
-  {id:"smini", iso:"Sandcastles", name:"Skinny Mini", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/skinnymini/", address:"56 East Gorrie Drive, Saint George Island, FL 32328", turnday:"Saturday", br:3, ba:3.0, sleeps:9, locpos:"oceanfront", area:"Central Beach", crowd:"Busy", dogfee:"Pet friendly", julyRent:3729, julyDates:"7/24-7/31", julyNote:"TBD - call for quote", augRent:3242, augDates:"8/7-8/14", augNote:"TBD - call for quote", pool:false,
+  {id:"smini", iso:"Sandcastles", name:"Skinny Mini", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/skinnymini/", address:"56 East Gorrie Drive, Saint George Island, FL 32328", turnday:"Saturday", br:3, ba:3.0, sleeps:9, locpos:"oceanfront", area:"Central Beach", crowd:"Busy", dogfee:"Pet friendly", julyRent:4890, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:4193, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-24",4890],["07-31",4193],["08-07",4193],["08-14",4193],["08-21",4193]], julyChg:["up",1161], augChg:["up",951], pool:false,
     photos:[
       "https://www.sandcastlesvacationrentals.com/unitimages/7314/IMG_3712.jpeg",
       "https://www.sandcastlesvacationrentals.com/unitimages/7314/IMG_3692.jpeg",
@@ -2916,7 +2962,7 @@ const BASE_DATA = [
       "https://www.sandcastlesvacationrentals.com/unitimages/7314/IMG_7593.jpeg",
       "https://www.sandcastlesvacationrentals.com/unitimages/7314/IMG_7480.jpeg"
     ]},
-  {id:"sunmama", iso:"Sandcastles", name:"Sunflower Mama", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/sunmama/", address:"772 W Gorrie Dr, St George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:7, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Pet friendly", julyRent:4931, julyDates:"7/24-7/31", julyNote:"TBD - call for quote", augRent:3971, augDates:"8/7-8/14", augNote:"TBD - call for quote", pool:false,
+  {id:"sunmama", iso:"Sandcastles", name:"Sunflower Mama", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/sunmama/", address:"772 W Gorrie Dr, St George Island, FL 32328", turnday:"Saturday", br:3, ba:2.0, sleeps:7, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Pet friendly", julyRent:4931, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:3972, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-10",4931],["07-17",4931],["07-24",4931],["07-31",3972],["08-07",3972],["08-14",3972],["08-21",3972]], pool:false,
     photos:[
       "https://www.sandcastlesvacationrentals.com/unitimages/6989/1-web-or-mls-FDP00126.jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/6989/5-web-or-mls-FDP00138.jpg",
@@ -2950,7 +2996,7 @@ const BASE_DATA = [
       "https://www.sandcastlesvacationrentals.com/unitimages/6989/43-web-or-mls-DJI_20251030063011_0520_D.jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/6989/45-web-or-mls-DJI_20251030063055_0526_D.jpg"
     ]},
-  {id:"seawatch", iso:"Sandcastles", name:"Sea Watch", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/seawatch/", address:"716 W Gorrie Dr, St George Island, FL 32328", turnday:"Saturday", br:4, ba:3.0, sleeps:12, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Pet friendly", julyRent:8879, julyDates:"7/24-7/31", julyNote:"TBD - call for quote", augRent:7092, augDates:"8/7-8/14", augNote:"TBD - call for quote", pool:false,
+  {id:"seawatch", iso:"Sandcastles", name:"Sea Watch", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/seawatch/", address:"716 W Gorrie Dr, St George Island, FL 32328", turnday:"Saturday", br:4, ba:3.0, sleeps:12, locpos:"oceanfront", area:"Central Beach", crowd:"Moderate", dogfee:"Pet friendly", julyRent:8879, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:7092, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-03",9668],["07-10",8879],["07-17",8879],["07-24",8879],["07-31",8879],["08-07",7092],["08-14",7092],["08-21",7092]], pool:false,
     photos:[
       "https://www.sandcastlesvacationrentals.com/unitimages/6865/IMG_9329.jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/6865/IMG_6238.jpeg",
@@ -2973,7 +3019,7 @@ const BASE_DATA = [
       "https://www.sandcastlesvacationrentals.com/unitimages/6865/IMG_9313.jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/6865/IMG_6242.jpeg"
     ]},
-  {id:"seaescape", iso:"Sandcastles", name:"Sea Escape", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/seeescape/", address:"1236 E Gulf Beach Drive, St. George Island , FL", turnday:"Saturday", br:4, ba:4.0, sleeps:10, locpos:"oceanfront", area:"East End", crowd:"Moderate", dogfee:"Pet friendly", julyRent:8384, julyDates:"7/24-7/31", julyNote:"TBD - call for quote", augRent:6682, augDates:"8/7-8/14", augNote:"TBD - call for quote", pool:false,
+  {id:"seaescape", iso:"Sandcastles", name:"Sea Escape", link:"https://www.sandcastlesvacationrentals.com/vacation-rentals/rental/seeescape/", address:"1236 E Gulf Beach Drive, St. George Island , FL", turnday:"Saturday", br:4, ba:4.0, sleeps:10, locpos:"oceanfront", area:"East End", crowd:"Moderate", dogfee:"Pet friendly", julyRent:8384, julyDates:"7/24-7/31", julyNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", augRent:6682, augDates:"8/7-8/14", augNote:"Live quote 12/22/26, all-in total (rent, taxes, mandatory fees).", wk:[["07-03",8384],["07-10",8384],["07-17",8384],["07-24",8384],["07-31",6682],["08-07",6682],["08-14",6682],["08-21",6682]], pool:false,
     photos:[
       "https://www.sandcastlesvacationrentals.com/unitimages/6828/7-web-or-mls-FDP00021+(4).jpg",
       "https://www.sandcastlesvacationrentals.com/unitimages/6828/9-web-or-mls-FDP00027+(4).jpg",
@@ -3028,6 +3074,93 @@ function perDogFeeAmount(dogfeeStr){
   return m ? parseInt(m[1]) : 75;
 }
 
+
+const DATA_CHECKED_ISO = "2026-12-22";
+let groupSize = 5;
+function monthInfo(d, mk){
+  const fo=fieldOverrides[d.id]||{}; const m=Object.assign({},d,fo);
+  const po=(priceOverrides[d.id]||{})[mk==="aug"?"august":"july"];
+  const rent = po ? po.price : (mk==="aug"?m.augRent:m.julyRent);
+  const un = mk==="aug" ? !!m.augUnavailable : !!m.julyUnavailable;
+  const dates = mk==="aug" ? m.augDates : m.julyDates;
+  return {rent: un?null:rent, un, dates};
+}
+function allInOf(d, rent){ return rent ? rent + perDogFeeAmount(d.dogfee)*2 : null; }
+function weekLabel(mmdd){ const p=mmdd.split("-").map(Number); const a=new Date(2027,p[0]-1,p[1]); const b=new Date(2027,p[0]-1,p[1]+7); return `${a.getMonth()+1}/${a.getDate()}-${b.getMonth()+1}/${b.getDate()}`; }
+function weeksForMonth(d, month){ return (d.wk||[]).filter(w=> month==="july" ? w[0]<="07-25" : w[0]>"07-25"); }
+function weeksHtml(d, visible){
+  if(d._unavailable || !(d.wk||[]).length) return "";
+  return `<div><button class="map-link" data-detail="${d.id}">Open weeks &amp; trip total</button></div>`;
+}
+function openDetail(id){
+  const d=allData().find(x=>x.id===id); if(!d) return; const r=mergedRow(d); const vis=rowVisibleToMe(id);
+  const perDog=perDogFeeAmount(r.dogfee);
+  const block=(label,month,mk)=>{
+    const ws=weeksForMonth(r,month); const mi=monthInfo(r,mk);
+    if(!ws.length) return `<h4>${label}</h4><p class="px-sub">No open weeks.</p>`;
+    const lo=Math.min(...ws.map(w=>w[1]));
+    return `<h4>${label}</h4><ul class="wkl">`+ws.map(w=>`<li class="${vis&&w[1]===lo?'best':''}"><span>${weekLabel(w[0])}</span>${vis?`<span>$${allInOf(r,w[1]).toLocaleString()}</span>`:`<span style="filter:blur(5px);">$0,000</span>`}</li>`).join("")+`</ul>`;
+  };
+  let trip="";
+  if(vis && !r._unavailable && r._effPrice){
+    const ai=allInOf(r,r._effPrice);
+    trip=`<h4>Trip total (${currentMonth==="july"?"July":"August"}, cheapest week)</h4><table class="trip2">
+      <tr><td>Rent + tax + mandatory fees</td><td>$${r._effPrice.toLocaleString()}</td></tr>
+      <tr><td>Dog fee estimate (2 × $${perDog})</td><td>$${(perDog*2).toLocaleString()}</td></tr>
+      <tr class="tot"><td>Trip total</td><td>$${ai.toLocaleString()}</td></tr>
+      <tr><td>Per person (÷${groupSize})</td><td>$${Math.round(ai/groupSize).toLocaleString()}</td></tr>
+      <tr><td>Per night (7 nights)</td><td>$${Math.round(ai/7).toLocaleString()}</td></tr>
+      <tr><td>Per bedroom</td><td>$${Math.round(ai/r.br).toLocaleString()}</td></tr></table>`;
+  } else if(!vis){ trip=`<p class="px-sub">Prices stay hidden until you lock your rating for this home.</p>`; }
+  document.getElementById("detail-modal-body").innerHTML=`<h3 style="margin:0 0 4px;color:var(--navy);">${r.name}</h3><div class="px-sub">${r.iso} · turns over on ${r.turnday}</div>`+trip+block("Open weeks in July","july","jul")+block("Open weeks in August","august","aug")+`<p class="px-sub">Week totals include est. dog fees. Prices are the company's quote on Dec 22, 2026.</p>`;
+  document.getElementById("detail-modal-overlay").classList.add("open");
+}
+function checkedStamp(d){
+  if(d._verifiedAt) return new Date(d._verifiedAt);
+  return new Date(DATA_CHECKED_ISO+"T12:00:00");
+}
+function extraPriceHtml(d, allIn, visible){
+  if(!visible || !allIn || d._unavailable) return "";
+  const perDog = perDogFeeAmount(d.dogfee), rent = d._effPrice;
+  const nights = 7;
+  const chgArr = d[currentMonth==="july"?"julyChg":"augChg"];
+  let chgHtml = "";
+  if(chgArr && !d._edited){
+    const t=chgArr[0];
+    chgHtml = t==="up" ? `<span class="chg up" title="Price now vs. the last stored value">▲ +$${chgArr[1].toLocaleString()}</span>`
+      : t==="down" ? `<span class="chg down">▼ −$${chgArr[1].toLocaleString()}</span>`
+      : t==="open" ? `<span class="chg open">Newly open</span>`
+      : t==="quote" ? `<span class="chg quote">First live quote</span>` : "";
+  }
+  const st = checkedStamp(d);
+  const checked = `checked ${st.getMonth()+1}/${st.getDate()}/${String(st.getFullYear()).slice(2)}`;
+  return `${chgHtml?`<div>${chgHtml}</div>`:""}
+    <div class="px-sub">$${Math.round(allIn/d.br).toLocaleString()}/BR · ${checked}</div>`;
+}
+const HASH_FIELDS = {q:"f-search",co:"f-company",ba:"f-ba",sl:"f-sleeps",lp:"f-locpos",ar:"f-area",pl:"f-pool",av:"f-avail",ch:"f-chg",so:"f-sort",g:"f-group"};
+const HASH_DEFAULTS = {q:"",co:"",ba:"0",sl:"0",lp:"",ar:"",pl:"",av:"",ch:"",so:"",g:"5"};
+function writeHash(){
+  const p = new URLSearchParams();
+  if(currentMonth==="july") p.set("m","july");
+  Object.keys(HASH_FIELDS).forEach(k=>{ const v=document.getElementById(HASH_FIELDS[k]).value; if(v!==HASH_DEFAULTS[k]) p.set(k,v); });
+  const s=p.toString();
+  try{ history.replaceState(null,"", location.pathname+location.search+(s?"#"+s:"")); }catch(e){}
+}
+function readHash(){
+  try{
+    const p = new URLSearchParams(location.hash.replace(/^#/,""));
+    if(p.get("m")==="july") currentMonth="july"; else if(p.get("m")==="august") currentMonth="august";
+    Object.keys(HASH_FIELDS).forEach(k=>{ if(!p.has(k)) return; const el=document.getElementById(HASH_FIELDS[k]); const v=p.get(k);
+      if(el.tagName==="SELECT"){ if([...el.options].some(o=>o.value===v)) el.value=v; } else el.value=v; });
+  }catch(e){}
+}
+function updateFreshness(){
+  const el=document.getElementById("data-fresh"); if(!el) return;
+  const days=Math.floor((Date.now()-new Date(DATA_CHECKED_ISO+"T12:00:00").getTime())/864e5);
+  el.textContent = `Prices and availability last checked Dec 22, 2026 (${days<=0?"today":days+" day"+(days===1?"":"s")+" ago"}). Totals include taxes, mandatory fees and an estimated dog fee.` + (days>45?" These may be out of date, so verify with the company before booking.":"");
+  el.classList.toggle("stale", days>45);
+}
+
 function mergedRow(d){
   const fo = fieldOverrides[d.id] || {};
   const merged = Object.assign({}, d, fo);
@@ -3074,7 +3207,7 @@ async function loadAll(){
   const pin = await kvGet("sgi-admin-pin"); if(pin) adminPinHash = pin;
   const sl = await kvGet("sgi-shortlist"); if(sl) shortlist = sl;
   try{ currentUser=localStorage.getItem("sgi-current-user"); identityLocked=localStorage.getItem("sgi-identity-locked")==="true"; }catch(e){}
-  buildIdentityBar(); buildAreaFilter(); buildCompanyFilter(); setMonthButtons(); applyFilters();
+  buildIdentityBar(); buildAreaFilter(); buildCompanyFilter(); readHash(); setMonthButtons(); applyFilters();
   loadPending();
   maybeShowOnboarding();
 }
@@ -3297,7 +3430,8 @@ function getFilteredSortedRows(){
   const company=document.getElementById("f-company").value, tier=document.getElementById("f-tier").value,
         minBa=parseFloat(document.getElementById("f-ba").value), minSleeps=parseInt(document.getElementById("f-sleeps").value),
         locpos=document.getElementById("f-locpos").value, area=document.getElementById("f-area").value,
-        pool=document.getElementById("f-pool").value, search=document.getElementById("f-search").value.trim().toLowerCase();
+        pool=document.getElementById("f-pool").value, search=document.getElementById("f-search").value.trim().toLowerCase(),
+        availSel=document.getElementById("f-avail").value, chgSel=document.getElementById("f-chg").value, valSort=document.getElementById("f-sort").value;
 
   let rows = allData().map(mergedRow).filter(d=>{
     if(d._retired) return false;
@@ -3315,10 +3449,18 @@ function getFilteredSortedRows(){
     if(pool==="yes" && !d.pool) return false;
     if(pool==="no" && d.pool) return false;
     if(search && !d.name.toLowerCase().includes(search)) return false;
+    if(availSel==="both"){ const j=monthInfo(d,"jul"), a=monthInfo(d,"aug"); if(!(j.rent && a.rent)) return false; }
+    if(chgSel==="changed"){ if(!rowVisibleToMe(d.id)) return false; const c=d[currentMonth==="july"?"julyChg":"augChg"]; if(!c || d._edited) return false; }
     return true;
   });
 
-  if(sortMode==="family-avg"){
+  if(valSort){
+    const metric=(d)=>{ if(!rowVisibleToMe(d.id) || d._unavailable || !d._effPrice) return null; const ai=allInOf(d,d._effPrice);
+      return valSort==="low" ? ai : valSort==="valbr" ? ai/d.br : ai/d.sleeps; };
+    rows.sort((a,b)=>{ const av=metric(a), bv=metric(b);
+      if(av===null && bv===null) return (a.name||"").localeCompare(b.name||"");
+      if(av===null) return 1; if(bv===null) return -1; return av-bv; });
+  } else if(sortMode==="family-avg"){
     rows.sort((a,b)=>{ const av=rowVisibleToMe(a.id)?familyAvgFor(a.id):null, bv=rowVisibleToMe(b.id)?familyAvgFor(b.id):null;
       const avv=av===null?-1:av, bvv=bv===null?-1:bv; return bvv-avv; });
   } else if(currentUser && !isAdmin() && ratings[currentUser] && ratings[currentUser].everCompleted){
@@ -3347,6 +3489,9 @@ function getFilteredSortedRows(){
 }
 
 function applyFilters(){
+  groupSize = parseInt(document.getElementById("f-group").value)||5;
+  const gl=document.getElementById("gs-lbl"); if(gl) gl.textContent=groupSize;
+  updateFreshness(); writeHash();
   const rows = getFilteredSortedRows();
   render(rows);
   renderRetired();
@@ -3419,7 +3564,7 @@ function render(rows){
     const perDog = perDogFeeAmount(d.dogfee);
     const allInPrice = price ? price + (perDog*2) : null;
     const rentDisplay = d._unavailable ? `<span class="tier-pill tier-tbd">N/A</span>` : (allInPrice ? `$${allInPrice.toLocaleString()}` : `<span class="tier-pill tier-tbd">TBD</span>`);
-    const perPersonDisplay = allInPrice ? `$${Math.round(allInPrice/5).toLocaleString()}` : "—";
+    const perPersonDisplay = allInPrice ? `$${Math.round(allInPrice/groupSize).toLocaleString()}` : "—";
     const pillClass = d._edited ? "edited-pill" : `tier-${d._effTier}`;
     const pillLabel = d._edited ? "You updated" : tierLabel(d._effTier);
 
@@ -3465,7 +3610,7 @@ function render(rows){
       <td data-label="#"><span class="rank-badge">${i+1}</span></td>
       <td data-label="Photo" class="photo-cell">${photoHtml}</td>
       <td data-label="Name" class="name-cell"><button class="pin-btn ${shortlist.includes(d.id)?'pinned':''}" data-pin="${d.id}" title="${shortlist.includes(d.id)?'Remove from shortlist':'Add to shortlist'}">${shortlist.includes(d.id)?'★':'☆'}</button><a href="${d.link}" target="_blank" rel="noopener">${d.name}</a><span class="iso-tag">${d.iso}</span>${d._unavailable?`<span class="unavail-banner" title="Rate it anyway, just can't book this month">Not available in ${currentMonth==='july'?'July':'August'}</span>`:''}</td>
-      <td data-label="Turn Day">${d.turnday}${(d._dates && !d._unavailable)?`<span class="area-sub">${currentMonth==='july'?'Jul':'Aug'}: ${d._dates}</span>`:''}</td>
+      <td data-label="Turn Day">${d.turnday}${(d._dates && !d._unavailable)?`<span class="area-sub">${currentMonth==='july'?'Jul':'Aug'}: ${d._dates}</span>`:''}${weeksHtml(d,visible)}</td>
       <td data-label="BR" class="num">${d.br}</td>
       <td data-label="BA" class="num">${d.ba}</td>
       <td data-label="Sleeps" class="num">${d.sleeps}</td>
@@ -3475,6 +3620,7 @@ function render(rows){
       <td data-label="Rent Cost" class="num${visible?'':' locked-blur'}">
         ${allInPrice ? `<span class="tier-pill ${pillClass}">${pillLabel}</span><br>` : ``}<b${(isAdmin() && visible)?` class="price-clickable" data-editprice="${d.id}" title="Click to edit"`:``}>${rentDisplay}</b>
         ${price ? (()=>{ let noteText = d._edited ? d._editNote : d._note; if(/tbd/i.test(noteText)) noteText=""; return `<span class="price-info-icon" data-infopop="${d.id}" data-notetext="${(noteText + (allInPrice?' (includes est. dog fees)':'') + (d._verifiedAt?` — checked ${new Date(d._verifiedAt).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'})}`:'')).replace(/"/g,'&quot;')}">ⓘ</span>`; })() : ``}${d._verifiedAt?`<span class="verified-tag">✓ ${new Date(d._verifiedAt).toLocaleDateString('en-US',{month:'numeric',day:'numeric'})}</span>`:''}
+        ${extraPriceHtml(d, allInPrice, visible)}
         ${(isAdmin() && visible) ? `<div class="price-input-row" data-inputrow="${d.id}" style="display:none;">
           <input type="number" placeholder="$/week" data-priceinput="${d.id}" value="${price||''}">
           <input type="text" placeholder="note e.g. incl. military discount" data-pricenote="${d.id}" value="${d._editNote||''}">
@@ -3550,6 +3696,7 @@ function render(rows){
     applyFilters();
     refreshShortlistBar();
   }));
+  document.querySelectorAll("[data-detail]").forEach(btn=>btn.addEventListener("click", ()=>openDetail(btn.getAttribute("data-detail"))));
   document.querySelectorAll("[data-mapview]").forEach(btn=>btn.addEventListener("click", ()=>openMapModal(btn.getAttribute("data-mapview"))));
   const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   function showInfoPopover(el, html){
@@ -3759,12 +3906,12 @@ document.getElementById("add-new-btn").addEventListener("click", async ()=>{
 });
 
 // ---- filter/sort wiring ----
-document.querySelectorAll("thead th[data-key]").forEach(th=>th.addEventListener("click", ()=>{
+document.querySelectorAll("thead th[data-key]").forEach(th=>th.addEventListener("click", ()=>{ document.getElementById("f-sort").value="";
   sortMode="normal"; const key=th.getAttribute("data-key");
   if(sortKey===key){ sortDir*=-1; } else { sortKey=key; sortDir=1; }
   applyFilters();
 }));
-["f-company","f-tier","f-ba","f-sleeps","f-locpos","f-area","f-pool"].forEach(id=>document.getElementById(id).addEventListener("change", applyFilters));
+["f-company","f-tier","f-ba","f-sleeps","f-locpos","f-area","f-pool","f-avail","f-chg","f-sort","f-group"].forEach(id=>document.getElementById(id).addEventListener("change", applyFilters));
 document.getElementById("f-search").addEventListener("input", applyFilters);
 
 const notesToggle=document.getElementById("notes-toggle"), notesBody=document.getElementById("notes-body");
@@ -3783,35 +3930,50 @@ function refreshShortlistBar(){
   document.getElementById("shortlist-toggle").textContent = `⭐ View Shortlist (${shortlist.length})`;
 }
 function openShortlistModal(){
-  const items = shortlist.map(id=>mergedRow(allData().find(x=>x.id===id))).filter(Boolean);
+  const items = shortlist.map(id=>allData().find(x=>x.id===id)).filter(Boolean).map(mergedRow);
   const body = document.getElementById("shortlist-modal-body");
-  if(!items.length){ body.innerHTML = "<p>Nothing pinned yet — click the ☆ next to a home's name to add it.</p>"; }
+  if(!items.length){ body.innerHTML = "<p>Nothing pinned yet. Click the ☆ next to a home's name to add it.</p>"; }
   else {
-    body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">` +
-      items.map(d=>{
-        const photo = (d.photos && d.photos[0]) || "";
-        const visible = rowVisibleToMe(d.id);
-        const price = d._unavailable ? null : d._effPrice;
-        const perDog = perDogFeeAmount(d.dogfee);
-        const allIn = price ? price + perDog*2 : null;
-        let sum=0,count=0;
-        NAMES.forEach(n=>{ const rec=ratings[n]; if(rec && rec.entries[d.id] && rec.entries[d.id].locked && rec.entries[d.id].stars>0){ sum+=rec.entries[d.id].stars; count++; } });
-        const avg = count ? (sum/count).toFixed(1) : "—";
-        return `<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;">
-          ${photo?`<img src="${photo}" style="width:100%;height:130px;object-fit:cover;">`:''}
-          <div style="padding:10px;">
-            <div style="font-weight:700;font-size:13px;color:var(--navy);margin-bottom:4px;">${d.name}</div>
-            <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${d.br}BR/${d.ba}BA/Sleeps ${d.sleeps} · ${locLabel(d.locpos)} · ${d.area}</div>
-            <div style="font-size:13px;font-weight:700;">${visible ? (allIn?`$${allIn.toLocaleString()}`:'TBD') : 'Locked'}</div>
-            <div style="font-size:12px;margin-top:4px;">${avg} ★ ${count?`(${count} rated)`:'(no ratings yet)'}</div>
-            <a href="${d.link}" target="_blank" rel="noopener" style="font-size:11px;">View listing ↗</a>
-          </div>
-        </div>`;
-      }).join("") + `</div>`;
+    const cell=(fn,best)=>items.map((d,i)=>`<td class="${best&&best===i?'best':''}">${fn(d)}</td>`).join("");
+    const monthCell=(mk)=>{
+      const vals=items.map(d=>{ const v=monthInfo(d,mk); return rowVisibleToMe(d.id)&&v.rent ? allInOf(d,v.rent) : null; });
+      const nums=vals.filter(x=>x!==null); const lo=nums.length>1?Math.min(...nums):null;
+      return items.map((d,i)=>{ const v=monthInfo(d,mk); const vis=rowVisibleToMe(d.id);
+        let html = !vis ? "Locked" : v.un ? "Not available" : !v.rent ? "TBD" : `$${vals[i].toLocaleString()}<div class="px-sub">$${Math.round(vals[i]/groupSize).toLocaleString()} pp · ${v.dates||""}</div>`;
+        return `<td class="${lo!==null&&vals[i]===lo?'best':''}">${html}</td>`; }).join("");
+    };
+    const perBr=(()=>{ const vals=items.map(d=>{ const v=monthInfo(d,currentMonth==="july"?"jul":"aug"); return rowVisibleToMe(d.id)&&v.rent?Math.round(allInOf(d,v.rent)/d.br):null; });
+      const nums=vals.filter(x=>x!==null); const lo=nums.length>1?Math.min(...nums):null;
+      return items.map((d,i)=>`<td class="${lo!==null&&vals[i]===lo?'best':''}">${vals[i]===null?(rowVisibleToMe(d.id)?"—":"Locked"):"$"+vals[i].toLocaleString()}</td>`).join(""); })();
+    const avg=(d)=>{ if(!rowVisibleToMe(d.id)) return "Locked"; let s=0,c=0; NAMES.forEach(n=>{ const r=ratings[n]; if(r&&r.entries[d.id]&&r.entries[d.id].locked&&r.entries[d.id].stars>0){ s+=r.entries[d.id].stars; c++; } }); return c?`${(s/c).toFixed(1)} ★ (${c})`:"No ratings yet"; };
+    body.innerHTML = `<div class="cmp-wrap"><table class="cmp"><tbody>
+      <tr><th class="rowh">Home</th>${items.map(d=>`<td>${(d.photos&&d.photos[0])?`<img src="${d.photos[0]}" alt="">`:''}<b style="color:var(--navy);">${d.name}</b><div class="px-sub">${d.iso}</div><button class="rm" data-slrm="${d.id}">Remove</button></td>`).join("")}</tr>
+      <tr><th class="rowh">July total</th>${monthCell("jul")}</tr>
+      <tr><th class="rowh">August total</th>${monthCell("aug")}</tr>
+      <tr><th class="rowh">$ per bedroom (${currentMonth==="july"?"Jul":"Aug"})</th>${perBr}</tr>
+      <tr><th class="rowh">Beds / baths</th>${cell(d=>`${d.br} BR / ${d.ba} BA`)}</tr>
+      <tr><th class="rowh">Sleeps</th>${cell(d=>d.sleeps)}</tr>
+      <tr><th class="rowh">Beach</th>${cell(d=>locLabel(d.locpos))}</tr>
+      <tr><th class="rowh">Area</th>${cell(d=>d.area)}</tr>
+      <tr><th class="rowh">Turn day</th>${cell(d=>d.turnday)}</tr>
+      <tr><th class="rowh">Pool</th>${cell(d=>d.pool?"Yes":"No")}</tr>
+      <tr><th class="rowh">Pets</th>${cell(d=>d.dogfee||"")}</tr>
+      <tr><th class="rowh">Family rating</th>${cell(avg)}</tr>
+      <tr><th class="rowh">Listing</th>${cell(d=>`<a href="${d.link}" target="_blank" rel="noopener">Open ↗</a>`)}</tr>
+    </tbody></table></div><div class="px-sub" style="margin-top:6px;">Green marks the lowest in a row. Totals include est. dog fees. Per-person splits ${groupSize} ways.</div>`;
+    body.querySelectorAll("[data-slrm]").forEach(b=>b.addEventListener("click", async ()=>{
+      shortlist = shortlist.filter(x=>x!==b.getAttribute("data-slrm")); await saveShortlist(); applyFilters(); openShortlistModal();
+    }));
   }
   document.getElementById("shortlist-modal-overlay").classList.add("open");
 }
 document.getElementById("shortlist-toggle").addEventListener("click", openShortlistModal);
+document.getElementById("copy-link-btn").addEventListener("click", async ()=>{
+  writeHash(); const url=location.href; const btn=document.getElementById("copy-link-btn");
+  try{ await navigator.clipboard.writeText(url); btn.textContent="✓ Link copied"; }catch(e){ prompt("Copy this link:", url); }
+  setTimeout(()=>btn.textContent="🔗 Copy link to these filters",2000);
+});
+document.getElementById("detail-modal-close").addEventListener("click", ()=>document.getElementById("detail-modal-overlay").classList.remove("open"));
 document.getElementById("shortlist-modal-close").addEventListener("click", ()=>document.getElementById("shortlist-modal-overlay").classList.remove("open"));
 
 function refreshRateModeBar(){
