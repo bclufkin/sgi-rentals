@@ -241,6 +241,9 @@
   details.trip{margin-top:4px;font-size:11px;text-align:left;} details.trip summary{cursor:pointer;color:var(--brick-dark);font-weight:700;}
   details.trip table{width:100%;border-collapse:collapse;margin-top:3px;} details.trip td{padding:1px 0;border:none;display:table-cell;font-size:11px;}
   details.trip td:last-child{text-align:right;} details.trip tr.tot td{border-top:1px solid var(--line);font-weight:700;}
+  .wrow{display:grid;grid-template-columns:1fr 130px 28px;gap:8px;align-items:center;padding:4px 0;font-size:13px;}
+  .wrow .wv{text-align:right;font-size:12px;}
+  @media(max-width:600px){.wrow{grid-template-columns:1fr 100px 24px;}}
   .px-sub{font-size:10.5px;color:var(--muted);margin-top:2px;}
   .chg{display:inline-block;font-size:10px;font-weight:700;border-radius:8px;padding:1px 7px;margin-top:3px;white-space:nowrap;}
   .chg.up{background:#f6dcd6;color:#8a2a17;} .chg.down{background:#d9eede;color:#1f6b36;} .chg.open{background:#dcebf7;color:#17507e;} .chg.booked{background:#e6e1d6;color:#5a5340;} .chg.quote{background:#efe6c9;color:#6b5a14;}
@@ -294,7 +297,7 @@
 <div class="wrap">
   <header class="hero">
     <h1>St. George Island Trip 2027</h1>
-    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v3.21 · prices refreshed Dec 22, 2026</p>
+    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v4.0 · prices refreshed Dec 22, 2026</p>
   </header>
 
   <div class="identity-bar">
@@ -411,7 +414,7 @@
       <div class="field"><label>Pool</label><select id="f-pool"><option value="">Any</option><option value="yes">Yes</option><option value="no">No</option></select></div>
       <div class="field"><label>Open in</label><select id="f-avail"><option value="">Selected month</option><option value="both">Both July &amp; August</option></select></div>
       <div class="field"><label>Price changes</label><select id="f-chg"><option value="">All homes</option><option value="changed">Changed since last check</option></select></div>
-      <div class="field"><label>Sort by</label><select id="f-sort"><option value="">Table order</option><option value="low">Lowest total</option><option value="valbr">Best value: $ per bedroom</option><option value="valsl">Best value: $ per sleeper</option></select></div>
+      <div class="field"><label>Sort by</label><select id="f-sort"><option value="">Table order</option><option value="low">Lowest total</option><option value="valbr">Best value: $ per bedroom</option><option value="valsl">Best value: $ per sleeper</option><option value="myscore">My score (highest first)</option></select></div>
       <div class="field"><label>Split between</label><select id="f-group"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>10</option></select></div>
     </div>
     <div class="count-line">Showing <b id="shown-count">0</b> of <b id="total-count">0</b>. Click headers to sort. <button id="copy-link-btn" type="button">🔗 Copy link to these filters</button></div>
@@ -420,6 +423,9 @@
       <button type="button" id="tool-book">📋 Booking readiness</button>
       <button type="button" id="tool-travel">🚗 Getting there</button>
       <button type="button" id="tool-decide">🏆 Decision summary</button>
+      <button type="button" id="tool-map">🗺 Map of all homes</button>
+      <button type="button" id="tool-split">💵 Cost split</button>
+      <button type="button" id="tool-weights">⚖ My weights</button>
       <button type="button" id="tool-print">🖨 Print shortlist</button>
     </div>
   </div>
@@ -437,6 +443,18 @@
 <div class="modal-overlay" id="decision-modal-overlay"><div class="modal-box" style="max-width:640px;">
   <button class="modal-close" id="decision-modal-close">&times;</button><h3>Decision summary</h3>
   <div id="decision-modal-body" style="max-height:75vh;overflow-y:auto;"></div></div></div>
+<div class="modal-overlay" id="allmap-overlay"><div class="modal-box" style="max-width:980px;width:96vw;">
+  <button class="modal-close" id="allmap-close">&times;</button><h3>Map of all homes</h3>
+  <p class="px-sub">Pin color is the all-in total for the month you have selected: green up to $4,000, yellow to $6,000, orange to $8,000, red above. Gray means the price is still hidden or the home is not open that month. A dark outline marks your shortlist. Locations for homes without exact coordinates come from an address lookup and may be off by a lot or two.</p>
+  <label class="px-sub"><input type="checkbox" id="allmap-filtered"> Only homes matching my current filters</label>
+  <div id="allmap-note" class="px-sub"></div><div id="allmap-status" class="px-sub"></div>
+  <div id="allmap-canvas" style="height:62vh;min-height:320px;border-radius:8px;margin-top:6px;"></div></div></div>
+<div class="modal-overlay" id="split-modal-overlay"><div class="modal-box" style="max-width:460px;">
+  <button class="modal-close" id="split-modal-close">&times;</button><h3>Cost split</h3>
+  <div id="split-modal-body"></div></div></div>
+<div class="modal-overlay" id="weights-modal-overlay"><div class="modal-box" style="max-width:560px;">
+  <button class="modal-close" id="weights-modal-close">&times;</button><h3>My weights</h3>
+  <div id="weights-modal-body" style="max-height:75vh;overflow-y:auto;"></div></div></div>
 <div id="print-area"></div>
 
   <div class="modal-overlay" id="shortlist-modal-overlay">
@@ -4743,6 +4761,7 @@ function badgesHtml(d){
   if(noPets(d)) h += '<span class="bdg warn">No pets</span>';
   if(d.elev) h += '<span class="bdg">Elevator</span>';
   if(d.claude && rowVisibleToMe(d.id)) h += `<span class="bdg">Claude ${d.claude[0]}★</span>`;
+  if(rowVisibleToMe(d.id) && myWeightsSaved) h += `<span class="bdg">My score ${myScore(d)}</span>`;
   return `<div class="badges">${h}</div>`;
 }
 function openOverlay(id){ document.getElementById(id).classList.add("open"); }
@@ -4855,6 +4874,7 @@ function printShortlist(){
       <div class="pr-text"><h3>${d.name} <small>${d.iso}</small></h3>
       <div>${d.br} BR / ${d.ba} BA · sleeps ${d.sleeps} · ${locLabel(d.locpos)} · ${d.area} · turns ${d.turnday} · pool ${d.pool?"yes":"no"}</div>
       <div><b>${price}</b></div><div>Family rating: ${avg}${vis&&d.claude?" · Claude: "+d.claude[0]+" stars":""}</div>
+      ${vis&&mi.rent&&!mi.un?`<div>Split: ${splitLine(allInOf(d,mi.rent))}</div>`:""}
       <div>Pets: ${d.dogfee||"unknown"}</div>
       ${d.beach?`<div>Beach: ${d.beach}${d.elev?" Elevator listed.":""}</div>`:""}
       ${p?`<div class="pr-small">Cancellation: ${p.cancel}</div>`:""}
@@ -4865,6 +4885,200 @@ function printShortlist(){
   const done=()=>{ document.body.classList.remove("printing"); window.removeEventListener("afterprint",done); };
   window.addEventListener("afterprint",done);
   window.print();
+}
+
+/* ===== v4.0 additions: map of all homes, cost split, personal weights ===== */
+function escH(t){ return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function monthKey(){ return currentMonth==="july" ? "jul" : "aug"; }
+function totalForMonth(d){
+  const mi=monthInfo(d,monthKey());
+  if(!mi.un && mi.rent) return allInOf(d,mi.rent);
+  const o=monthInfo(d,monthKey()==="jul"?"aug":"jul");
+  return (!o.un && o.rent) ? allInOf(d,o.rent) : null;
+}
+
+/* ---- cost split ---- */
+const SPLIT_KEY="sgi-split-v1";
+let splitShares=(function(){ try{ const v=JSON.parse(localStorage.getItem(SPLIT_KEY)||"null"); if(v) return v; }catch(e){} return {}; })();
+function splitWeight(n){ const v=parseFloat(splitShares[n]); return isNaN(v)||v<0 ? 1 : v; }
+function splitAmounts(total){
+  const ws=NAMES.map(splitWeight), sum=ws.reduce((a,b)=>a+b,0)||1;
+  return NAMES.map((n,i)=>({n:n, w:ws[i], amt: Math.round(total*ws[i]/sum)}));
+}
+function splitLine(total){ return splitAmounts(total).filter(x=>x.w>0).map(x=>x.n+" $"+x.amt.toLocaleString()).join(" · "); }
+function openSplit(){
+  const body=document.getElementById("split-modal-body");
+  body.innerHTML=`<p class="px-sub">Enter each person's share. 1 each splits evenly, 2 for a couple paying double, 0 for someone not paying. The split shows in each home's details, in the decision summary and on the printed shortlist.</p>
+  <div id="split-rows">`+NAMES.map(n=>`<div class="rank-row"><label for="sp-${n}">${escH(n)}</label><input type="number" min="0" step="0.5" id="sp-${n}" value="${splitWeight(n)}" style="width:80px;"></div>`).join("")+`</div>
+  <div id="split-example" class="px-sub" style="margin:10px 0;"></div>
+  <button type="button" class="map-link" id="split-reset">Even split</button> <button type="button" class="map-link" id="split-save">Save</button>`;
+  const upd=()=>{ const tmp={}; NAMES.forEach(n=>tmp[n]=document.getElementById("sp-"+n).value); const keep=splitShares; splitShares=tmp;
+    document.getElementById("split-example").textContent="On a $5,000 total: "+splitLine(5000); splitShares=keep; };
+  body.querySelectorAll("input").forEach(i=>i.addEventListener("input",upd)); upd();
+  document.getElementById("split-reset").addEventListener("click",()=>{ NAMES.forEach(n=>document.getElementById("sp-"+n).value=1); upd(); });
+  document.getElementById("split-save").addEventListener("click",async()=>{
+    const v={}; NAMES.forEach(n=>v[n]=document.getElementById("sp-"+n).value); splitShares=v;
+    try{ localStorage.setItem(SPLIT_KEY,JSON.stringify(v)); }catch(e){}
+    try{ await kvSet("sgi-split-v1",v); }catch(e){}
+    closeOverlay("split-modal-overlay"); applyFilters();
+  });
+  openOverlay("split-modal-overlay");
+}
+function costByPerson(d){
+  const t=totalForMonth(d); if(t==null) return "";
+  return `<h4>Cost by person (${currentMonth==="july"?"July":"August"} cheapest week)</h4>`+
+    splitAmounts(t).map(x=>`<div class="rank-row"><span>${escH(x.n)}</span><span>${x.w>0?"$"+x.amt.toLocaleString():"not paying"}</span></div>`).join("")+
+    `<p class="px-sub">Change shares under Cost split.</p>`;
+}
+
+/* ---- personal weights (a second opinion next to Claude's stars; never replaces them) ---- */
+const WFACTORS=[
+  ["beach","Beach position","Oceanfront best, second row least"],
+  ["pool","Private pool",""],
+  ["beds","Bedrooms","4 or more is best"],
+  ["baths","Bathrooms","3.5 or more is best"],
+  ["elev","Elevator",""],
+  ["price","Low price","Uses the month you have selected"],
+  ["quiet","Quiet area",""],
+  ["photos","Photo count","A gauge of how well the listing shows the home"],
+  ["both","Open in both July and August",""]
+];
+const WPRESETS={
+  claude:{beach:36,pool:9,beds:10,baths:7,elev:4,price:30,quiet:4,photos:4,both:3},
+  equal:{beach:5,pool:5,beds:5,baths:5,elev:5,price:5,quiet:5,photos:5,both:5},
+  budget:{beach:15,pool:3,beds:6,baths:4,elev:1,price:60,quiet:3,photos:2,both:6},
+  beach:{beach:60,pool:8,beds:6,baths:5,elev:3,price:12,quiet:3,photos:2,both:1}
+};
+const WKEY="sgi-weights-v1:";
+function weightsUserKey(){ return WKEY+((adminViewingAs||currentUser)||"anon"); }
+let myWeights=null, myWeightsSaved=false, myWeightsUser=null;
+function loadMyWeights(){
+  myWeightsUser=weightsUserKey();
+  try{ const v=JSON.parse(localStorage.getItem(weightsUserKey())||"null"); if(v){ myWeights=v; myWeightsSaved=true; return; } }catch(e){}
+  myWeights=Object.assign({},WPRESETS.claude); myWeightsSaved=false;
+}
+function wFactors(d){
+  const f={};
+  const mainland=/mainland/i.test(d.area||"");
+  f.beach = mainland?0 : d.locpos==="oceanfront"?1 : d.locpos==="beachview"?0.6 : 0.25;
+  f.pool = d.pool?1:0;
+  f.beds = d.br>=4?1 : d.br===3?0.6 : 0.3;
+  f.baths = d.ba>=3.5?1 : d.ba>=3?0.75 : d.ba>=2.5?0.55 : d.ba>=2?0.3 : 0.1;
+  f.elev = d.elev?1:0;
+  const t=totalForMonth(d); f.price = t==null?0 : Math.max(0,Math.min(1,(10000-t)/7000));
+  const c=String(d.crowd||"").toLowerCase(); f.quiet = c==="quiet"?1 : c==="moderate"?0.6 : 0.2;
+  f.photos = Math.min(photoCountOf(d),40)/40;
+  const j=monthInfo(d,"jul"), a=monthInfo(d,"aug"); f.both = (!j.un&&j.rent&&!a.un&&a.rent)?1:0;
+  return f;
+}
+function myScore(d){
+  if(!myWeights || myWeightsUser!==weightsUserKey()) loadMyWeights();
+  const f=wFactors(d); let num=0,den=0;
+  WFACTORS.forEach(([k])=>{ const w=parseFloat(myWeights[k])||0; num+=w*f[k]; den+=w; });
+  return den? Math.round(100*num/den) : 0;
+}
+function openWeights(){
+  loadMyWeights();
+  const body=document.getElementById("weights-modal-body");
+  body.innerHTML=`<p class="px-sub">Set how much each factor matters to you, 0 to 10 or higher. This gives a second score out of 100 beside Claude's stars. It shows only for homes whose price you can already see, and it never changes Claude's ratings or the family average.</p>
+  <div>`+Object.keys(WPRESETS).map(k=>`<button type="button" class="map-link wp" data-p="${k}">${{claude:"Claude's weights",equal:"Equal",budget:"Budget first",beach:"Beach first"}[k]}</button>`).join(" ")+`</div>
+  <div id="w-rows">`+WFACTORS.map(([k,l,h])=>`<div class="wrow"><label for="w-${k}">${l}<span class="px-sub"> ${h}</span></label><input type="range" id="w-${k}" min="0" max="60" step="1" value="${parseFloat(myWeights[k])||0}"><span id="wv-${k}" class="wv"></span></div>`).join("")+`</div>
+  <h4>Your top ten</h4><div id="w-top"></div>
+  <p><button type="button" class="map-link" id="w-save">Save my weights</button></p>`;
+  const read=()=>{ const o={}; WFACTORS.forEach(([k])=>{ o[k]=parseFloat(document.getElementById("w-"+k).value)||0; document.getElementById("wv-"+k).textContent=o[k]; }); return o; };
+  const refresh=()=>{
+    const keep=myWeights; myWeights=read();
+    const rows=allData().map(mergedRow).filter(d=>!d._retired && rowVisibleToMe(d.id)).map(d=>({d:d,s:myScore(d)})).sort((a,b)=>b.s-a.s).slice(0,10);
+    document.getElementById("w-top").innerHTML = rows.length? rows.map((x,i)=>`<div class="rank-row"><span>${i+1}. ${escH(x.d.name)}</span><span>${x.s}${x.d.claude?` · Claude ${x.d.claude[0]}★`:""}</span></div>`).join("") : `<p class="px-sub">No homes are unlocked for you yet.</p>`;
+    myWeights=keep;
+  };
+  body.querySelectorAll("input[type=range]").forEach(i=>i.addEventListener("input",refresh));
+  body.querySelectorAll(".wp").forEach(b=>b.addEventListener("click",()=>{ const p=WPRESETS[b.getAttribute("data-p")]; WFACTORS.forEach(([k])=>document.getElementById("w-"+k).value=p[k]); refresh(); }));
+  document.getElementById("w-save").addEventListener("click",async()=>{
+    myWeights=read(); myWeightsSaved=true;
+    try{ localStorage.setItem(weightsUserKey(),JSON.stringify(myWeights)); }catch(e){}
+    try{ await kvSet(weightsUserKey(),myWeights); }catch(e){}
+    closeOverlay("weights-modal-overlay"); applyFilters();
+  });
+  refresh(); openOverlay("weights-modal-overlay");
+}
+
+/* ---- one map of all homes ---- */
+let allMap=null, allLayer=null, leafletP=null, geoCache={};
+try{ geoCache=JSON.parse(localStorage.getItem("sgi-geocache-v1")||"{}"); }catch(e){}
+const COORD_RE=/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/;
+function coordOf(d){ const m=COORD_RE.exec(d.address||""); if(m) return [parseFloat(m[1]),parseFloat(m[2])]; const g=geoCache[d.id]; return (g&&g.length===2)?g:null; }
+function loadLeaflet(){
+  if(window.L) return Promise.resolve();
+  if(leafletP) return leafletP;
+  leafletP=new Promise((res,rej)=>{
+    const c=document.createElement("link"); c.rel="stylesheet"; c.href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(c);
+    const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"; s.onload=res; s.onerror=()=>{ leafletP=null; rej(new Error("load")); }; document.head.appendChild(s);
+  });
+  return leafletP;
+}
+function mapRows(){
+  const only=document.getElementById("allmap-filtered").checked;
+  return only ? getFilteredSortedRows() : allData().map(mergedRow).filter(d=>!d._retired);
+}
+function priceColor(d){
+  if(!rowVisibleToMe(d.id)) return "#9aa5a0";
+  const t=totalForMonth(d); if(t==null) return "#9aa5a0";
+  return t<=4000?"#2e9e5b" : t<=6000?"#d4a600" : t<=8000?"#e07b00" : "#c0392b";
+}
+function drawMarkers(fit){
+  if(!allMap) return;
+  allLayer.clearLayers(); const pts=[]; let missing=0;
+  mapRows().forEach(d=>{
+    const c=coordOf(d); if(!c){ missing++; return; }
+    pts.push(c);
+    const vis=rowVisibleToMe(d.id), t=vis?totalForMonth(d):null;
+    const inSL=(typeof shortlist!=="undefined") && shortlist.indexOf(d.id)>=0;
+    const m=L.circleMarker(c,{radius:inSL?10:8,color:inSL?"#0b2a44":"#fff",weight:inSL?3:1.5,fillColor:priceColor(d),fillOpacity:0.92});
+    let pop=`<b>${escH(d.name)}</b><br><span style="color:#555;">${escH(d.iso)} · ${d.br} BR · sleeps ${d.sleeps}${d.pool?" · pool":""}</span><br>`;
+    pop+= vis ? (t!=null ? `$${t.toLocaleString()} total, ${currentMonth==="july"?"July":"August"} cheapest week<br>` : `Not open in ${currentMonth==="july"?"July":"August"}<br>`) : `<i>Rate this home to see its price.</i><br>`;
+    if(vis && d.claude) pop+=`Claude: ${d.claude[0]} stars<br>`;
+    pop+=`<a href="#" data-open="${escH(d.id)}">Open details</a>`;
+    m.bindPopup(pop); m.bindTooltip(escH(d.name)); m.addTo(allLayer);
+  });
+  document.getElementById("allmap-note").textContent = pts.length+" homes on the map"+(missing?`; ${missing} still without a location`:"");
+  if(fit && pts.length) allMap.fitBounds(pts,{padding:[30,30],maxZoom:14});
+}
+async function geocodeMissing(){
+  const need=allData().map(mergedRow).filter(d=>!d._retired && !coordOf(d) && d.address && geoCache[d.id]!==0);
+  let n=0;
+  for(const d of need){
+    if(!document.getElementById("allmap-overlay").classList.contains("open")) break;
+    n++; document.getElementById("allmap-status").textContent=`Locating homes ${n} of ${need.length}...`;
+    try{
+      const q=String(d.address).replace(/\s+,/g,",").replace(/Saint George/i,"St. George").replace(/\s{2,}/g," ");
+      const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(q));
+      const j=await r.json();
+      if(j && j[0]){ const la=parseFloat(j[0].lat), lo=parseFloat(j[0].lon);
+        if(la>29.55&&la<29.80&&lo>-85.10&&lo<-84.60){ geoCache[d.id]=[la,lo]; drawMarkers(false); } else geoCache[d.id]=0; }
+      else geoCache[d.id]=0;
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,1100));
+  }
+  try{ localStorage.setItem("sgi-geocache-v1",JSON.stringify(geoCache)); }catch(e){}
+  try{ await kvSet("sgi-geocache-v1",geoCache); }catch(e){}
+  document.getElementById("allmap-status").textContent="";
+  drawMarkers(true);
+}
+async function openAllMap(){
+  openOverlay("allmap-overlay");
+  const st=document.getElementById("allmap-status");
+  try{ await loadLeaflet(); }catch(e){ st.textContent="The map library could not load. Check your connection and reopen."; return; }
+  if(!allMap){
+    allMap=L.map("allmap-canvas").setView([29.665,-84.88],11);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(allMap);
+    allLayer=L.layerGroup().addTo(allMap);
+    document.getElementById("allmap-canvas").addEventListener("click",e=>{ const a=e.target.closest("a[data-open]"); if(a){ e.preventDefault(); closeOverlay("allmap-overlay"); openDetail(a.getAttribute("data-open")); } });
+  }
+  setTimeout(()=>{ allMap.invalidateSize(); },60);
+  try{ const g=await kvGet("sgi-geocache-v1"); if(g) geoCache=Object.assign({},g,geoCache); }catch(e){}
+  drawMarkers(true);
+  geocodeMissing();
 }
 
 const DATA_CHECKED_ISO = "2026-12-22";
@@ -4887,7 +5101,8 @@ function weeksHtml(d, visible){
 function detailExtras(r){
   const p=POLICIES.find(x=>x.co===r.iso); const n=photoCountOf(r);
   const cl = (r.claude && rowVisibleToMe(r.id)) ? `<h4>Claude's rating</h4><p style="margin:0 0 4px;"><b>${"★".repeat(r.claude[0])}${"☆".repeat(5-r.claude[0])}</b></p><p class="px-sub" style="color:var(--ink);">${r.claude[1]}</p>` : "";
-  return cl+`<h4>Beach access</h4><p class="px-sub" style="color:var(--ink);">${r.beach||"Not checked."}${r.elev?" Elevator listed.":""}</p>
+  const ms = rowVisibleToMe(r.id) ? `<h4>My score</h4><p class="px-sub" style="color:var(--ink);">${myScore(r)} out of 100 on your weights${myWeightsSaved?"":" (starting from Claude's weights; open My weights to set your own)"}.</p>`+costByPerson(r) : "";
+  return cl+ms+`<h4>Beach access</h4><p class="px-sub" style="color:var(--ink);">${r.beach||"Not checked."}${r.elev?" Elevator listed.":""}</p>
     <h4>Photos</h4><p class="px-sub" style="color:var(--ink);">${n===0?"No photos on the listing.":n+" on the listing."}</p>
     ${p?`<h4>Booking terms (${p.co})</h4><p class="px-sub" style="color:var(--ink);">${p.cancel}</p><p class="px-sub"><a href="${POLICY_LINKS[p.co]}" target="_blank" rel="noopener">Full policy page ↗</a></p>`:""}`;
 }
@@ -5003,6 +5218,7 @@ async function loadAll(){
   const fo = await kvGet("sgi-field-overrides"); if(fo) fieldOverrides = fo;
   const po = await kvGet("sgi-price-overrides-v2"); if(po) priceOverrides = po;
   const rt = await kvGet("sgi-ratings-v2"); if(rt) ratings = rt;
+  try{ const sp = await kvGet("sgi-split-v1"); if(sp) splitShares = sp; }catch(e){}
   const pin = await kvGet("sgi-admin-pin"); if(pin) adminPinHash = pin;
   const sl = await kvGet("sgi-shortlist"); if(sl) shortlist = sl;
   try{ currentUser=localStorage.getItem("sgi-current-user"); identityLocked=localStorage.getItem("sgi-identity-locked")==="true"; }catch(e){}
@@ -5255,7 +5471,7 @@ function getFilteredSortedRows(){
   });
 
   if(valSort){
-    const metric=(d)=>{ if(!rowVisibleToMe(d.id) || d._unavailable || !d._effPrice) return null; const ai=allInOf(d,d._effPrice);
+    const metric=(d)=>{ if(valSort==="myscore") return rowVisibleToMe(d.id) ? -myScore(d) : null; if(!rowVisibleToMe(d.id) || d._unavailable || !d._effPrice) return null; const ai=allInOf(d,d._effPrice);
       return valSort==="low" ? ai : valSort==="valbr" ? ai/d.br : ai/d.sleeps; };
     rows.sort((a,b)=>{ const av=metric(a), bv=metric(b);
       if(av===null && bv===null) return (a.name||"").localeCompare(b.name||"");
@@ -5772,6 +5988,14 @@ document.getElementById("tool-book").addEventListener("click", openBooking);
 document.getElementById("tool-travel").addEventListener("click", openTravel);
 document.getElementById("tool-decide").addEventListener("click", openDecision);
 document.getElementById("tool-print").addEventListener("click", printShortlist);
+document.getElementById("tool-map").addEventListener("click", openAllMap);
+document.getElementById("tool-split").addEventListener("click", openSplit);
+document.getElementById("tool-weights").addEventListener("click", openWeights);
+document.getElementById("allmap-filtered").addEventListener("change", ()=>drawMarkers(true));
+[["allmap","allmap-close","allmap-overlay"],["split","split-modal-close","split-modal-overlay"],["weights","weights-modal-close","weights-modal-overlay"]].forEach(([k,c,o])=>{
+  document.getElementById(c).addEventListener("click", ()=>closeOverlay(o));
+  document.getElementById(o).addEventListener("click", e=>{ if(e.target.id===o) closeOverlay(o); });
+});
 document.getElementById("print-sl").addEventListener("click", printShortlist);
 document.getElementById("booking-modal-body").addEventListener("change", e=>{ if(e.target.id==="book-arr" && e.target.value) document.getElementById("booking-modal-body").innerHTML=bookingHtml(e.target.value); });
 [["booking"],["travel"],["decision"]].forEach(([k])=>{
