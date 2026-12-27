@@ -297,7 +297,7 @@
 <div class="wrap">
   <header class="hero">
     <h1>St. George Island Trip 2027</h1>
-    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v4.0 · prices refreshed Dec 22, 2026</p>
+    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v4.1 · prices refreshed Dec 22, 2026</p>
   </header>
 
   <div class="identity-bar">
@@ -4743,12 +4743,12 @@ const WFACTORS=[
   ["both","Open in both July and August",""]
 ];
 const WPRESETS={
-  claude:{beach:36,pool:9,beds:10,baths:7,elev:4,price:30,quiet:4,photos:4,both:3},
+  claude:{beach:30,pool:8,beds:3,baths:26,elev:2,price:36,quiet:2,photos:2,both:2},
   equal:{beach:5,pool:5,beds:5,baths:5,elev:5,price:5,quiet:5,photos:5,both:5},
   budget:{beach:15,pool:3,beds:6,baths:4,elev:1,price:60,quiet:3,photos:2,both:6},
   beach:{beach:60,pool:8,beds:6,baths:5,elev:3,price:12,quiet:3,photos:2,both:1}
 };
-const WKEY="sgi-weights-v1:";
+const WKEY="sgi-weights-v2:";
 function weightsUserKey(){ return WKEY+((adminViewingAs||currentUser)||"anon"); }
 let myWeights=null, myWeightsSaved=false, myWeightsUser=null;
 function loadMyWeights(){
