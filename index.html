@@ -188,6 +188,11 @@
   .lightbox-thumbs img{width:56px;height:42px;object-fit:cover;border-radius:4px;cursor:pointer;opacity:.55;border:2px solid transparent;flex-shrink:0;}
   .lightbox-thumbs img.active{opacity:1;border-color:var(--brick);}
   .lightbox-close{position:absolute;top:18px;right:24px;background:none;border:none;color:#fff;font-size:28px;cursor:pointer;}
+  .lb-btn{background:#fff;border:2px solid #fff;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px;}
+  .lb-yes{background:#2e9e5b;color:#fff;border-color:#2e9e5b;}
+  .lb-no{background:#c0392b;color:#fff;border-color:#c0392b;}
+  .lb-yes.on,.lb-no.on{outline:3px solid #fff;outline-offset:2px;}
+  .pv-table td,.pv-table th{padding:6px 8px;text-align:left;vertical-align:middle;}
   .lightbox-count{color:#fff;font-size:12.5px;}
   .notes-panel{margin-top:16px;}
   .notes-toggle{width:100%;text-align:left;background:var(--navy);color:var(--paper);border:none;padding:12px 16px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
@@ -297,7 +302,7 @@
 <div class="wrap">
   <header class="hero">
     <h1>St. George Island Trip 2027</h1>
-    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v4.1 · prices refreshed Dec 22, 2026</p>
+    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v4.2 · prices refreshed Dec 22, 2026</p>
   </header>
 
   <div class="identity-bar">
@@ -410,6 +415,7 @@
       <div class="field"><label>Min. sleeps</label><select id="f-sleeps"><option value="0">Any</option><option value="5">5+</option><option value="8">8+</option><option value="10">10+</option><option value="12">12+</option></select></div>
       <div class="field"><label>Beach position</label><select id="f-locpos"><option value="">All</option><option value="oceanfront">Ocean Front</option><option value="beachview">Beach View</option><option value="secondrow">Second Row</option></select></div>
       <div class="field"><label>Island area</label><select id="f-area"><option value="">All</option></select></div>
+      <div class="field"><label>Photo picks</label><select id="f-photo"><option value="">All homes</option><option value="y">My Yes only</option><option value="notn">Hide my No</option><option value="new">Not reviewed yet</option></select></div>
       <div class="field"><label>Pets</label><select id="f-pets"><option value="">Any</option><option value="yes">Pets allowed only</option></select></div>
       <div class="field"><label>Pool</label><select id="f-pool"><option value="">Any</option><option value="yes">Yes</option><option value="no">No</option></select></div>
       <div class="field"><label>Open in</label><select id="f-avail"><option value="">Selected month</option><option value="both">Both July &amp; August</option></select></div>
@@ -423,6 +429,7 @@
       <button type="button" id="tool-book">📋 Booking readiness</button>
       <button type="button" id="tool-travel">🚗 Getting there</button>
       <button type="button" id="tool-decide">🏆 Decision summary</button>
+      <button type="button" id="tool-photos">📷 Photo review</button>
       <button type="button" id="tool-map">🗺 Map of all homes</button>
       <button type="button" id="tool-split">💵 Cost split</button>
       <button type="button" id="tool-weights">⚖ My weights</button>
@@ -485,6 +492,7 @@
     </div>
   </div>
 
+  <div id="photo-buckets"></div>
   <div class="table-scroll" id="table-scroll-wrap">
     <table id="rental-table">
       <colgroup>
@@ -605,6 +613,16 @@
   <img id="lightbox-img" src="">
   <div class="lightbox-nav"><button id="lightbox-prev">&larr; Prev</button><button id="lightbox-pause">⏸ Pause</button><button id="lightbox-next">Next &rarr;</button></div>
   <span class="lightbox-count" id="lightbox-count"></span>
+  <div id="lb-vote" style="display:none;flex-direction:column;align-items:center;gap:8px;margin-top:12px;">
+    <div style="color:#fff;font-size:14px;font-weight:700;" id="lb-title"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <button type="button" id="lb-prevhome" class="lb-btn">&laquo; Previous home</button>
+      <button type="button" id="lb-no" class="lb-btn lb-no">No, pass</button>
+      <button type="button" id="lb-yes" class="lb-btn lb-yes">Yes, look closer</button>
+      <button type="button" id="lb-nexthome" class="lb-btn">Next home &raquo;</button>
+    </div>
+    <div style="color:#cfd8d3;font-size:12px;" id="lb-prog"></div>
+  </div>
   <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
 </div>
 
@@ -4718,6 +4736,88 @@ async function openAllMap(){
   geocodeMissing();
 }
 
+/* ===== v4.2: photo review (yes/no buckets) ===== */
+const PV_KEY="sgi-photovotes-v1";
+let photoVotes={}; try{ photoVotes=JSON.parse(localStorage.getItem(PV_KEY)||"{}")||{}; }catch(e){ photoVotes={}; }
+function pvUser(){ return (adminViewingAs||currentUser)||"anon"; }
+function pvMine(){ return photoVotes[pvUser()]||{}; }
+async function pvSet(id,v){
+  const u=pvUser();
+  try{ const remote=await kvGet(PV_KEY); if(remote && typeof remote==="object") photoVotes=Object.assign({},remote,{[u]:Object.assign({},remote[u]||{},photoVotes[u]||{})}); }catch(e){}
+  photoVotes[u]=photoVotes[u]||{};
+  if(v) photoVotes[u][id]=v; else delete photoVotes[u][id];
+  try{ localStorage.setItem(PV_KEY,JSON.stringify(photoVotes)); }catch(e){}
+  try{ await kvSet(PV_KEY,photoVotes); }catch(e){}
+}
+let lbList=[], lbPos=0;
+function lbUpdateBar(){
+  const bar=document.getElementById("lb-vote"); if(!bar) return;
+  const id=lbList[lbPos]; if(!id){ bar.style.display="none"; return; }
+  bar.style.display="flex";
+  const d=allData().find(x=>x.id===id); const r=d?mergedRow(d):null;
+  const mine=pvMine(); const v=mine[id]||"";
+  const yes=Object.values(mine).filter(x=>x==="y").length, no=Object.values(mine).filter(x=>x==="n").length;
+  document.getElementById("lb-title").textContent=(r?r.name:"")+(r?" · "+r.iso:"");
+  document.getElementById("lb-prog").textContent=`Home ${lbPos+1} of ${lbList.length} · your Yes ${yes} · No ${no}`;
+  document.getElementById("lb-yes").classList.toggle("on",v==="y");
+  document.getElementById("lb-no").classList.toggle("on",v==="n");
+}
+function lbShowHomeAt(pos){
+  if(!lbList.length) return;
+  lbPos=(pos+lbList.length)%lbList.length;
+  let guard=0;
+  while(guard++<lbList.length){
+    const d=allData().find(x=>x.id===lbList[lbPos]);
+    if(d && (mergedRow(d).photos||[]).length){ openLightboxRaw(lbList[lbPos]); return; }
+    lbPos=(lbPos+1)%lbList.length;
+  }
+}
+async function lbVote(v){
+  const id=lbList[lbPos]; if(!id) return;
+  const cur=pvMine()[id];
+  await pvSet(id, cur===v ? null : v);
+  renderPhotoBuckets(); lbUpdateBar();
+  if(cur!==v && lbPos<lbList.length-1) lbShowHomeAt(lbPos+1);
+}
+function openLightbox(propId){
+  lbList=getFilteredSortedRows().map(r=>r.id);
+  if(lbList.indexOf(propId)<0) lbList.unshift(propId);
+  lbPos=lbList.indexOf(propId);
+  openLightboxRaw(propId);
+}
+function startPhotoReview(onlyNew){
+  const mine=pvMine();
+  lbList=getFilteredSortedRows().map(r=>r.id);
+  let first=lbList.findIndex(id=>!mine[id]);
+  if(first<0){ if(!confirm("You have already reviewed every home in this view. Start again from the first one?")) return; first=0; }
+  lbPos=first; lbShowHomeAt(first);
+}
+function renderPhotoBuckets(){
+  const box=document.getElementById("photo-buckets"); if(!box) return;
+  const mine=pvMine(); const rows=allData().map(mergedRow).filter(d=>!d._retired);
+  const yes=rows.filter(d=>mine[d.id]==="y"), no=rows.filter(d=>mine[d.id]==="n");
+  const mk=currentMonth==="july"?"jul":"aug";
+  const tbl=(list,kind)=> list.length ? `<div class="table-scroll" style="max-height:none;"><table class="pv-table"><thead><tr><th>Photo</th><th>Home</th><th>Area</th><th>BR/BA/Sleeps</th><th>Price</th><th></th></tr></thead><tbody>`+list.map(d=>{
+      const vis=rowVisibleToMe(d.id); const mi=monthInfo(d,mk);
+      const price= !vis ? "Hidden until rated" : mi.un ? "Not open" : !mi.rent ? "TBD" : "$"+allInOf(d,mi.rent).toLocaleString();
+      return `<tr><td>${(d.photos&&d.photos[0])?`<img src="${d.photos[0]}" style="width:64px;height:48px;object-fit:cover;border-radius:5px;cursor:pointer;" data-pvphoto="${d.id}">`:""}</td>
+      <td><b>${escH(d.name)}</b><div class="px-sub">${escH(d.iso)}${vis&&d.claude?` · Claude ${d.claude[0]}★`:""}</div></td>
+      <td style="font-size:12px;">${escH(d.area||"")}<div class="px-sub">${escH(locLabel(d.locpos))}</div></td>
+      <td style="font-size:12px;">${d.br}/${d.ba}/${d.sleeps}${d.pool?" · pool":""}</td>
+      <td style="font-size:12px;">${price}</td>
+      <td style="white-space:nowrap;"><button type="button" class="price-edit-btn" style="display:inline;margin-right:8px;" data-pvdetail="${d.id}">Details</button><button type="button" class="price-edit-btn" style="display:inline;margin-right:8px;" data-pvmove="${d.id}:${kind==="y"?"n":"y"}">Move to ${kind==="y"?"No":"Yes"}</button><button type="button" class="price-edit-btn" style="display:inline;" data-pvclear="${d.id}">Clear</button></td></tr>`;
+    }).join("")+`</tbody></table></div>` : `<p class="px-sub">Nothing here yet.</p>`;
+  box.innerHTML=`<div class="panel" style="margin-bottom:14px;"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;"><h2 style="margin:0;">Photo picks <span class="px-sub" style="font-weight:400;">for ${escH(pvUser())}</span></h2><button type="button" class="toggle-btn" id="pv-start">📷 Start photo review</button></div>
+  <p class="px-sub">Open any home's photos and press Yes or No, or start the review to go through the homes in the current list. These picks are only yours.</p>
+  <details open><summary style="cursor:pointer;font-weight:700;margin:8px 0;">Yes, look closer (${yes.length})</summary>${tbl(yes,"y")}</details>
+  <details><summary style="cursor:pointer;font-weight:700;margin:8px 0;">No, pass (${no.length})</summary>${tbl(no,"n")}</details></div>`;
+  document.getElementById("pv-start").addEventListener("click",()=>startPhotoReview());
+  box.querySelectorAll("[data-pvphoto]").forEach(i=>i.addEventListener("click",()=>openLightbox(i.getAttribute("data-pvphoto"))));
+  box.querySelectorAll("[data-pvdetail]").forEach(b=>b.addEventListener("click",()=>openDetail(b.getAttribute("data-pvdetail"))));
+  box.querySelectorAll("[data-pvmove]").forEach(b=>b.addEventListener("click",async()=>{ const [id,v]=b.getAttribute("data-pvmove").split(":"); await pvSet(id,v); renderPhotoBuckets(); applyFilters(); }));
+  box.querySelectorAll("[data-pvclear]").forEach(b=>b.addEventListener("click",async()=>{ await pvSet(b.getAttribute("data-pvclear"),null); renderPhotoBuckets(); applyFilters(); }));
+}
+
 const DATA_CHECKED_ISO = "2026-12-22";
 let groupSize = 5;
 function monthInfo(d, mk){
@@ -4856,6 +4956,7 @@ async function loadAll(){
   const po = await kvGet("sgi-price-overrides-v2"); if(po) priceOverrides = po;
   const rt = await kvGet("sgi-ratings-v2"); if(rt) ratings = rt;
   try{ const sp = await kvGet("sgi-split-v1"); if(sp) splitShares = sp; }catch(e){}
+  try{ const pv = await kvGet("sgi-photovotes-v1"); if(pv && typeof pv==="object") photoVotes = Object.assign({}, photoVotes, pv); }catch(e){}
   const pin = await kvGet("sgi-admin-pin"); if(pin) adminPinHash = pin;
   const sl = await kvGet("sgi-shortlist"); if(sl) shortlist = sl;
   try{ currentUser=localStorage.getItem("sgi-current-user"); identityLocked=localStorage.getItem("sgi-identity-locked")==="true"; }catch(e){}
@@ -5098,6 +5199,7 @@ function getFilteredSortedRows(){
     if(minSleeps && d.sleeps<minSleeps) return false;
     if(locpos && d.locpos!==locpos) return false;
     if(area && d.area!==area) return false;
+    { const pf=document.getElementById("f-photo").value; if(pf){ const v=pvMine()[d.id]; if(pf==="y" && v!=="y") return false; if(pf==="notn" && v==="n") return false; if(pf==="new" && v) return false; } }
     if(document.getElementById("f-pets").value==="yes" && /not allowed|non-pet|no pets/i.test(d.dogfee||"")) return false;
     if(pool==="yes" && !d.pool) return false;
     if(pool==="no" && d.pool) return false;
@@ -5148,6 +5250,7 @@ function applyFilters(){
   const rows = getFilteredSortedRows();
   render(rows);
   renderRetired();
+  renderPhotoBuckets();
   refreshRateModeBar();
   refreshShortlistBar();
 }
@@ -5389,7 +5492,7 @@ function render(rows){
 
 // ---- lightbox ----
 let lightboxPhotos=[], lightboxIdx=0, lightboxTimer=null, lightboxPlaying=true;
-function openLightbox(propId){
+function openLightboxRaw(propId){
   const d = mergedRow(allData().find(x=>x.id===propId));
   lightboxPhotos = d.photos && d.photos.length ? d.photos : [];
   if(!lightboxPhotos.length) return;
@@ -5398,6 +5501,7 @@ function openLightbox(propId){
   showLightboxImg();
   document.getElementById("lightbox-overlay").classList.add("open");
   startLightboxAuto();
+  lbUpdateBar();
 }
 function startLightboxAuto(){
   stopLightboxAuto();
@@ -5419,6 +5523,8 @@ document.getElementById("lightbox-prev").addEventListener("click", lightboxGoPre
 document.getElementById("lightbox-next").addEventListener("click", lightboxGoNext);
 document.addEventListener("keydown", (e)=>{
   if(document.getElementById("lightbox-overlay").classList.contains("open")){
+    if(e.key==="y"||e.key==="Y"){ lbVote("y"); return; }
+    if(e.key==="n"||e.key==="N"){ lbVote("n"); return; }
     if(e.key==="ArrowLeft"){ e.preventDefault(); lightboxGoPrev(); }
     else if(e.key==="ArrowRight"){ e.preventDefault(); lightboxGoNext(); }
     else if(e.key==="Escape"){ document.getElementById("lightbox-overlay").classList.remove("open"); stopLightboxAuto(); }
@@ -5625,6 +5731,12 @@ document.getElementById("tool-book").addEventListener("click", openBooking);
 document.getElementById("tool-travel").addEventListener("click", openTravel);
 document.getElementById("tool-decide").addEventListener("click", openDecision);
 document.getElementById("tool-print").addEventListener("click", printShortlist);
+document.getElementById("tool-photos").addEventListener("click", ()=>startPhotoReview());
+document.getElementById("lb-yes").addEventListener("click", ()=>lbVote("y"));
+document.getElementById("lb-no").addEventListener("click", ()=>lbVote("n"));
+document.getElementById("lb-prevhome").addEventListener("click", ()=>lbShowHomeAt(lbPos-1));
+document.getElementById("lb-nexthome").addEventListener("click", ()=>lbShowHomeAt(lbPos+1));
+document.getElementById("f-photo").addEventListener("change", applyFilters);
 document.getElementById("tool-map").addEventListener("click", openAllMap);
 document.getElementById("tool-split").addEventListener("click", openSplit);
 document.getElementById("tool-weights").addEventListener("click", openWeights);
