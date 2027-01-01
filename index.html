@@ -193,6 +193,8 @@
   .lb-no{background:#c0392b;color:#fff;border-color:#c0392b;}
   .lb-yes.on,.lb-no.on{outline:3px solid #fff;outline-offset:2px;}
   .pv-table td,.pv-table th{padding:6px 8px;text-align:left;vertical-align:middle;}
+  .lb-maptile{flex-shrink:0;width:56px;height:42px;display:flex;align-items:center;justify-content:center;background:#e6eef5;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;opacity:.6;border:2px solid transparent;text-align:center;}
+  .lb-maptile.active{opacity:1;border-color:var(--brick);}
   .lightbox-count{color:#fff;font-size:12.5px;}
   .notes-panel{margin-top:16px;}
   .notes-toggle{width:100%;text-align:left;background:var(--navy);color:var(--paper);border:none;padding:12px 16px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
@@ -302,7 +304,7 @@
 <div class="wrap">
   <header class="hero">
     <h1>St. George Island Trip 2027</h1>
-    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v4.2 · prices refreshed Dec 22, 2026</p>
+    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v4.3 · prices refreshed Dec 22, 2026</p>
   </header>
 
   <div class="identity-bar">
@@ -415,7 +417,7 @@
       <div class="field"><label>Min. sleeps</label><select id="f-sleeps"><option value="0">Any</option><option value="5">5+</option><option value="8">8+</option><option value="10">10+</option><option value="12">12+</option></select></div>
       <div class="field"><label>Beach position</label><select id="f-locpos"><option value="">All</option><option value="oceanfront">Ocean Front</option><option value="beachview">Beach View</option><option value="secondrow">Second Row</option></select></div>
       <div class="field"><label>Island area</label><select id="f-area"><option value="">All</option></select></div>
-      <div class="field"><label>Photo picks</label><select id="f-photo"><option value="">All homes</option><option value="y">My Yes only</option><option value="notn">Hide my No</option><option value="new">Not reviewed yet</option></select></div>
+      <div class="field"><label>Closer look</label><select id="f-photo"><option value="">All homes</option><option value="y">Flagged for closer look</option><option value="nf">Not flagged</option><option value="n">Passed (No)</option><option value="notn">Hide my No</option><option value="new">Not reviewed yet</option></select></div>
       <div class="field"><label>Pets</label><select id="f-pets"><option value="">Any</option><option value="yes">Pets allowed only</option></select></div>
       <div class="field"><label>Pool</label><select id="f-pool"><option value="">Any</option><option value="yes">Yes</option><option value="no">No</option></select></div>
       <div class="field"><label>Open in</label><select id="f-avail"><option value="">Selected month</option><option value="both">Both July &amp; August</option></select></div>
@@ -611,6 +613,7 @@
 <div class="lightbox-overlay" id="lightbox-overlay">
   <button class="lightbox-close" id="lightbox-close">&times;</button>
   <img id="lightbox-img" src="">
+  <iframe id="lightbox-map" style="display:none;width:min(92vw,900px);height:62vh;border:0;border-radius:6px;background:#dde;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
   <div class="lightbox-nav"><button id="lightbox-prev">&larr; Prev</button><button id="lightbox-pause">⏸ Pause</button><button id="lightbox-next">Next &rarr;</button></div>
   <span class="lightbox-count" id="lightbox-count"></span>
   <div id="lb-vote" style="display:none;flex-direction:column;align-items:center;gap:8px;margin-top:12px;">
@@ -5199,7 +5202,7 @@ function getFilteredSortedRows(){
     if(minSleeps && d.sleeps<minSleeps) return false;
     if(locpos && d.locpos!==locpos) return false;
     if(area && d.area!==area) return false;
-    { const pf=document.getElementById("f-photo").value; if(pf){ const v=pvMine()[d.id]; if(pf==="y" && v!=="y") return false; if(pf==="notn" && v==="n") return false; if(pf==="new" && v) return false; } }
+    { const pf=document.getElementById("f-photo").value; if(pf){ const v=pvMine()[d.id]; if(pf==="y" && v!=="y") return false; if(pf==="nf" && v==="y") return false; if(pf==="n" && v!=="n") return false; if(pf==="notn" && v==="n") return false; if(pf==="new" && v) return false; } }
     if(document.getElementById("f-pets").value==="yes" && /not allowed|non-pet|no pets/i.test(d.dogfee||"")) return false;
     if(pool==="yes" && !d.pool) return false;
     if(pool==="no" && d.pool) return false;
@@ -5491,11 +5494,17 @@ function render(rows){
 }
 
 // ---- lightbox ----
-let lightboxPhotos=[], lightboxIdx=0, lightboxTimer=null, lightboxPlaying=true;
+let lightboxPhotos=[], lightboxIdx=0, lightboxTimer=null, lightboxPlaying=true, lightboxMapUrl=null;
+function houseMapUrl(d){
+  const a=String(d.address||"").trim();
+  const q = a ? a : (d.name+", St George Island, FL");
+  return "https://maps.google.com/maps?q="+encodeURIComponent(q)+"&t=h&z=17&output=embed";
+}
 function openLightboxRaw(propId){
   const d = mergedRow(allData().find(x=>x.id===propId));
-  lightboxPhotos = d.photos && d.photos.length ? d.photos : [];
+  lightboxPhotos = d.photos && d.photos.length ? d.photos.slice() : [];
   if(!lightboxPhotos.length) return;
+  lightboxMapUrl = houseMapUrl(d); if(lightboxMapUrl) lightboxPhotos.push("__map__");
   lightboxIdx=0; lightboxPlaying=true;
   document.getElementById("lightbox-pause").textContent = "⏸ Pause";
   showLightboxImg();
@@ -5506,14 +5515,17 @@ function openLightboxRaw(propId){
 function startLightboxAuto(){
   stopLightboxAuto();
   if(lightboxPhotos.length<2) return;
-  lightboxTimer = setInterval(()=>{ lightboxIdx=(lightboxIdx+1)%lightboxPhotos.length; showLightboxImg(); }, 2000);
+  lightboxTimer = setInterval(()=>{ lightboxIdx=(lightboxIdx+1)%lightboxPhotos.length; if(lightboxPhotos[lightboxIdx]==="__map__") lightboxIdx=0; showLightboxImg(); }, 2000);
 }
 function stopLightboxAuto(){ if(lightboxTimer){ clearInterval(lightboxTimer); lightboxTimer=null; } }
 function showLightboxImg(){
-  document.getElementById("lightbox-img").src=lightboxPhotos[lightboxIdx];
+  const isMap = lightboxPhotos[lightboxIdx]==="__map__";
+  const imgEl=document.getElementById("lightbox-img"), mapEl=document.getElementById("lightbox-map");
+  imgEl.style.display = isMap ? "none" : ""; mapEl.style.display = isMap ? "block" : "none";
+  if(isMap){ if(mapEl.getAttribute("data-src")!==lightboxMapUrl){ mapEl.src=lightboxMapUrl; mapEl.setAttribute("data-src",lightboxMapUrl); } } else imgEl.src=lightboxPhotos[lightboxIdx];
   document.getElementById("lightbox-count").textContent=`${lightboxIdx+1} / ${lightboxPhotos.length}${lightboxPhotos.length>1?(lightboxPlaying?" · auto-playing":" · paused"):""}`;
   const thumbBox = document.getElementById("lightbox-thumbs");
-  thumbBox.innerHTML = lightboxPhotos.map((p,i)=>`<img src="${p}" class="${i===lightboxIdx?'active':''}" data-thumbidx="${i}">`).join("");
+  thumbBox.innerHTML = lightboxPhotos.map((p,i)=> p==="__map__" ? `<span class="lb-maptile ${i===lightboxIdx?'active':''}" data-thumbidx="${i}">🗺 Map</span>` : `<img src="${p}" class="${i===lightboxIdx?'active':''}" data-thumbidx="${i}">`).join("");
   thumbBox.querySelectorAll("[data-thumbidx]").forEach(t=>t.addEventListener("click", ()=>{ lightboxIdx=parseInt(t.getAttribute("data-thumbidx")); lightboxPlaying=false; stopLightboxAuto(); showLightboxImg(); }));
 }
 function lightboxGoPrev(){ lightboxIdx=(lightboxIdx-1+lightboxPhotos.length)%lightboxPhotos.length; lightboxPlaying=false; stopLightboxAuto(); showLightboxImg(); }
