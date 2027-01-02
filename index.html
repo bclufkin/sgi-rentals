@@ -304,7 +304,7 @@
 <div class="wrap">
   <header class="hero">
     <h1>St. George Island Trip 2027</h1>
-    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v4.3 · prices refreshed Dec 22, 2026</p>
+    <p style="font-size:12px;color:#dbe4de;margin:6px 0 0;">v4.4 · prices refreshed Dec 22, 2026</p>
   </header>
 
   <div class="identity-bar">
@@ -5498,13 +5498,13 @@ let lightboxPhotos=[], lightboxIdx=0, lightboxTimer=null, lightboxPlaying=true, 
 function houseMapUrl(d){
   const a=String(d.address||"").trim();
   const q = a ? a : (d.name+", St George Island, FL");
-  return "https://maps.google.com/maps?q="+encodeURIComponent(q)+"&t=h&z=17&output=embed";
+  return "https://maps.google.com/maps?saddr="+encodeURIComponent(q)+"&daddr="+encodeURIComponent("Cape St George Lighthouse, St George Island, FL")+"&t=m&output=embed";
 }
 function openLightboxRaw(propId){
   const d = mergedRow(allData().find(x=>x.id===propId));
   lightboxPhotos = d.photos && d.photos.length ? d.photos.slice() : [];
   if(!lightboxPhotos.length) return;
-  lightboxMapUrl = houseMapUrl(d); if(lightboxMapUrl) lightboxPhotos.push("__map__");
+  lightboxMapUrl = houseMapUrl(d); if(lightboxMapUrl) lightboxPhotos.splice(Math.min(1,lightboxPhotos.length),0,"__map__");
   lightboxIdx=0; lightboxPlaying=true;
   document.getElementById("lightbox-pause").textContent = "⏸ Pause";
   showLightboxImg();
@@ -5515,9 +5515,9 @@ function openLightboxRaw(propId){
 function startLightboxAuto(){
   stopLightboxAuto();
   if(lightboxPhotos.length<2) return;
-  lightboxTimer = setInterval(()=>{ lightboxIdx=(lightboxIdx+1)%lightboxPhotos.length; if(lightboxPhotos[lightboxIdx]==="__map__") lightboxIdx=0; showLightboxImg(); }, 2000);
+  const tick=()=>{ lightboxIdx=(lightboxIdx+1)%lightboxPhotos.length; showLightboxImg(); lightboxTimer=setTimeout(tick, lightboxPhotos[lightboxIdx]==="__map__"?6000:2000); }; lightboxTimer=setTimeout(tick,2000);
 }
-function stopLightboxAuto(){ if(lightboxTimer){ clearInterval(lightboxTimer); lightboxTimer=null; } }
+function stopLightboxAuto(){ if(lightboxTimer){ clearTimeout(lightboxTimer); lightboxTimer=null; } }
 function showLightboxImg(){
   const isMap = lightboxPhotos[lightboxIdx]==="__map__";
   const imgEl=document.getElementById("lightbox-img"), mapEl=document.getElementById("lightbox-map");
